@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{PROJECT_TITLE}} — Requirements Document</title>
+<title>{{PROJECT_TITLE}} — 要件定義書</title>
 <style>
   /* ===== Design Tokens (Clean Minimal / Light & Dark, Zero Purple-on-Dark) ===== */
   :root, html[data-theme="light"] {
@@ -123,14 +123,8 @@
     opacity: 0; pointer-events: none;
   }
 
-  .sb-header {
-    padding: 1rem 1rem .8rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .sb-top-row {
-    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
-    margin-bottom: .45rem;
-  }
+  .sb-header { padding: 1rem 1rem .8rem; border-bottom: 1px solid var(--border); }
+  .sb-top-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .45rem; }
   .doc-badge {
     font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
     padding: .15rem .48rem; border-radius: 5px;
@@ -152,24 +146,15 @@
 
   /* Reading Progress inside Sidebar */
   .sb-progress {
-    padding: .55rem 1rem;
-    border-bottom: 1px solid var(--border);
+    padding: .55rem 1rem; border-bottom: 1px solid var(--border);
     display: flex; align-items: center; gap: .6rem;
   }
-  .sb-progress-track {
-    flex: 1; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden;
-  }
-  .sb-progress-fill {
-    height: 100%; width: 0%; background: var(--accent); border-radius: 999px;
-    transition: width .1s linear;
-  }
+  .sb-progress-track { flex: 1; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .sb-progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width .1s linear; }
   .sb-progress-pct { font-size: .7rem; font-weight: 600; color: var(--fg-muted); min-width: 2.6em; text-align: right; }
 
   /* Hierarchical Navigation Tree (H2 + H3) */
-  .sb-nav {
-    flex: 1; overflow-y: auto; padding: .85rem .75rem;
-    scrollbar-width: thin;
-  }
+  .sb-nav { flex: 1; overflow-y: auto; padding: .85rem .75rem; scrollbar-width: thin; }
   .sb-group-label {
     font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
     color: var(--fg-muted); padding: 0 .5rem; margin: .65rem 0 .3rem;
@@ -184,30 +169,25 @@
     text-decoration: none; transition: all .14s ease;
   }
   .sb-link:hover { background: var(--surface-subtle); color: var(--fg); }
-  .sb-link.is-active {
-    background: var(--accent-bg); color: var(--accent-fg); font-weight: 600;
-  }
+  .sb-link.is-active { background: var(--accent-bg); color: var(--accent-fg); font-weight: 600; }
   .sb-num { font-size: .7rem; color: var(--fg-muted); min-width: 1.5em; }
   .sb-link.is-active .sb-num { color: var(--accent-fg); }
 
-  /* Nested H3 sub-links */
   .sb-sublist {
     list-style: none; margin: .1rem 0 .3rem 1.05rem; padding-left: .65rem;
     border-left: 1px solid var(--border);
   }
   .sb-sublink {
-    display: block; padding: .26rem .45rem; border-radius: 5px;
-    font-size: .75rem; color: var(--fg-muted); text-decoration: none;
+    display: block; padding: .24rem .45rem; border-radius: 5px;
+    font-size: .74rem; color: var(--fg-muted); text-decoration: none;
     transition: color .14s ease, background-color .14s ease;
   }
   .sb-sublink:hover { color: var(--fg); background: var(--surface-subtle); }
 
   /* Pinned Footer Utility Dock */
   .sb-footer {
-    padding: .75rem .85rem;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    display: flex; flex-direction: column; gap: .45rem;
+    padding: .75rem .85rem; border-top: 1px solid var(--border);
+    background: var(--surface); display: flex; flex-direction: column; gap: .45rem;
   }
   .sb-util-row { display: flex; gap: .4rem; }
   .util-btn {
@@ -220,7 +200,7 @@
   .util-btn:hover { background: var(--surface-subtle); border-color: var(--border-strong); color: var(--fg); }
   .util-btn svg { width: 13.5px; height: 13.5px; stroke: currentColor; stroke-width: 2; fill: none; }
 
-  /* Desktop Re-open Floating Button (shown only when collapsed) */
+  /* Desktop Re-open Floating Button */
   .reopen-btn {
     position: fixed; top: 1rem; left: 1rem; z-index: 45;
     display: none; align-items: center; gap: .4rem;
@@ -251,19 +231,13 @@
     font-size: .84rem; font-weight: 700; color: var(--fg);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .sb-backdrop {
-    display: none; position: fixed; inset: 0; z-index: 48;
-    background: rgba(9, 9, 11, 0.45);
-  }
+  .sb-backdrop { display: none; position: fixed; inset: 0; z-index: 48; background: rgba(9, 9, 11, 0.45); }
 
   /* ===== Main Content Area ===== */
   .main-pane { min-width: 0; }
-  .content-wrap {
-    max-width: 960px; margin: 0 auto;
-    padding: 2.5rem 2.25rem 5rem;
-  }
+  .content-wrap { max-width: 960px; margin: 0 auto; padding: 2.5rem 2.25rem 5rem; }
   html[data-sidebar="collapsed"] .content-wrap { max-width: 1080px; }
-  section[id], h3[id] { scroll-margin-top: 2rem; }
+  section[id], h3[id], div[id] { scroll-margin-top: 1.8rem; }
 
   /* ===== Hero Header ===== */
   .hero { margin-bottom: 1.85rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
@@ -279,14 +253,10 @@
   .hero-lede { font-size: .98rem; color: var(--fg-secondary); max-width: 54em; line-height: 1.75; margin: 0; }
 
   /* ===== Bento Grid & Metric Cards ===== */
-  .bento-grid {
-    display: grid; grid-template-columns: repeat(12, 1fr); gap: .95rem;
-    margin-bottom: 2.5rem;
-  }
+  .bento-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: .95rem; margin-bottom: 2.5rem; }
   .card {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 1.15rem 1.25rem;
-    box-shadow: var(--shadow-sm);
+    border-radius: 10px; padding: 1.15rem 1.25rem; box-shadow: var(--shadow-sm);
   }
   .span-12 { grid-column: span 12; }
   .span-6  { grid-column: span 6; }
@@ -307,7 +277,7 @@
   }
   .thesis-item p { font-size: .85rem; color: var(--fg-secondary); line-height: 1.6; margin: 0; }
 
-  .stat-label { font-size: .75rem; font-weight: 500; color: var(--fg-muted); margin-bottom: .35rem; }
+  .stat-label { font-size: .75rem; font-weight: 600; color: var(--fg-muted); margin-bottom: .35rem; }
   .stat-row { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
   .stat-value { font-size: 1.38rem; font-weight: 700; letter-spacing: -.02em; color: var(--fg); }
   .stat-note { font-size: .74rem; color: var(--fg-muted); margin-top: .4rem; line-height: 1.45; }
@@ -365,89 +335,83 @@
   .banner-body strong { display: block; color: var(--fg); margin-bottom: .16rem; font-size: .89rem; }
   .banner-body p { margin: 0; color: var(--fg-secondary); line-height: 1.65; }
 
-  /* ===== Visual Charts (Pure CSS & Inline SVG) ===== */
-  .stack-bar {
-    display: flex; height: 11px; width: 100%; border-radius: 999px;
-    overflow: hidden; background: var(--surface-subtle); gap: 2px; margin-top: .45rem;
-  }
-  .stack-seg { height: 100%; }
-  .stack-legend {
-    display: flex; flex-wrap: wrap; gap: .5rem 1.15rem; margin-top: .55rem;
-    font-size: .77rem; color: var(--fg-secondary);
-  }
-  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .35rem; }
-
-  .bar-compare { display: flex; flex-direction: column; gap: .7rem; margin: .75rem 0 .25rem; }
-  .bar-row { display: grid; grid-template-columns: 140px 1fr 84px; align-items: center; gap: .75rem; font-size: .82rem; }
-  .bar-track { height: 9px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
-  .bar-val { text-align: right; font-weight: 600; color: var(--fg); }
-
-  /* Diagram Card, SVG Box, Donut & Gantt */
+  /* ===== Diagram Cards & Visual Charts (Pure CSS & Inline SVG) ===== */
   .diagram-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 10px; padding: 1.15rem 1.25rem; margin: 1rem 0;
     box-shadow: var(--shadow-sm);
   }
   .diagram-caption {
-    font-size: .75rem; font-weight: 600; color: var(--fg-muted);
-    margin-bottom: .65rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
+    font-size: .76rem; font-weight: 700; color: var(--fg-muted);
+    margin-bottom: .75rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
   }
   .svg-box { width: 100%; overflow-x: auto; }
-  .svg-box svg { width: 100%; height: auto; min-width: 560px; display: block; }
+  .svg-box svg { width: 100%; height: auto; min-width: 600px; display: block; }
 
+  /* Before / After Metric Comparison Bars (Fig 01) */
+  .impact-grid { display: flex; flex-direction: column; gap: .95rem; margin-top: .4rem; }
+  .impact-item {
+    padding: .8rem .95rem; border-radius: 8px;
+    background: var(--surface-subtle); border: 1px solid var(--border);
+  }
+  .impact-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; font-size: .83rem; font-weight: 700; color: var(--fg); }
+  .bar-compare { display: flex; flex-direction: column; gap: .42rem; }
+  .bar-row { display: grid; grid-template-columns: 112px 1fr 124px; align-items: center; gap: .7rem; font-size: .79rem; color: var(--fg-secondary); }
+  .bar-track { height: 9px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .bar-val { text-align: right; font-weight: 600; color: var(--fg); }
+
+  /* Priority Donut + 2x2 Matrix (Fig 05) */
   .viz-split { display: grid; grid-template-columns: 5fr 7fr; gap: .95rem; margin: 1rem 0; align-items: stretch; }
-  .donut-wrap { display: flex; align-items: center; gap: 1.1rem; margin-top: .5rem; }
-  .donut-svg { width: 112px; height: 112px; flex-shrink: 0; }
+  .donut-wrap { display: flex; align-items: center; gap: 1.15rem; margin-top: .65rem; }
+  .donut-svg { width: 118px; height: 118px; flex-shrink: 0; }
+  .stack-legend { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; font-size: .78rem; color: var(--fg-secondary); }
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .35rem; }
 
-  .gantt { display: flex; flex-direction: column; gap: .55rem; margin-top: .5rem; min-width: 520px; }
-  .gantt-head, .gantt-row { display: grid; grid-template-columns: 160px repeat(6, 1fr); gap: .35rem; align-items: center; font-size: .78rem; }
-  .gantt-head span { text-align: center; color: var(--fg-muted); font-weight: 600; font-size: .72rem; }
-  .gantt-label { font-weight: 600; color: var(--fg); }
-  .gantt-track { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: .35rem; background: var(--surface-subtle); padding: .3rem; border-radius: 6px; }
-  .gantt-bar { height: 22px; border-radius: 4px; background: var(--accent); color: #fff; font-size: .71rem; font-weight: 600; display: flex; align-items: center; justify-content: center; white-space: nowrap; padding: 0 .4rem; }
+  /* NFR Guardrail 4-Tile Strip (Sec 05) */
+  .guardrail-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0; }
+  .guardrail-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 9px; padding: .9rem 1rem;
+  }
+  .guardrail-tag { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-fg); margin-bottom: .25rem; }
+  .guardrail-title { font-size: .86rem; font-weight: 700; color: var(--fg); margin-bottom: .25rem; }
+  .guardrail-desc { font-size: .76rem; color: var(--fg-secondary); line-height: 1.5; margin: 0; }
+
+  /* Multi-Track Milestone Gantt (Fig 07) */
+  .gantt { display: flex; flex-direction: column; gap: .52rem; margin-top: .4rem; min-width: 580px; }
+  .gantt-head, .gantt-row { display: grid; grid-template-columns: 176px repeat(6, 1fr); gap: .35rem; align-items: center; font-size: .78rem; }
+  .gantt-head span { text-align: center; color: var(--fg-muted); font-weight: 700; font-size: .72rem; }
+  .gantt-head span:first-child { text-align: left; }
+  .gantt-label { font-weight: 600; color: var(--fg); font-size: .79rem; }
+  .gantt-track { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: .35rem; background: var(--surface-subtle); padding: .3rem; border-radius: 6px; border: 1px solid var(--border); }
+  .gantt-bar { height: 24px; border-radius: 5px; background: var(--accent); color: #fff; font-size: .71rem; font-weight: 600; display: flex; align-items: center; justify-content: center; white-space: nowrap; padding: 0 .5rem; }
   .gantt-bar.emerald { background: var(--emerald); }
   .gantt-bar.amber { background: var(--amber); }
+  .gantt-bar.sky { background: var(--sky); }
+
+  /* Stacked Consensus Progress Bar (Fig 08) */
+  .stack-bar {
+    display: flex; height: 14px; width: 100%; border-radius: 999px;
+    overflow: hidden; background: var(--surface-subtle); gap: 2px; margin: .65rem 0;
+  }
+  .stack-seg { height: 100%; }
 
   /* ===== Split Compare Cards ===== */
   .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .95rem; margin: 1rem 0; }
-  .split-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 1.05rem 1.2rem;
-  }
+  .split-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.05rem 1.2rem; }
   .split-head {
     display: flex; align-items: center; justify-content: space-between; gap: .5rem;
     margin-bottom: .6rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border);
   }
   .split-head h4 { font-size: .9rem; font-weight: 700; color: var(--fg); }
 
-  /* ===== Process Flow Canvas ===== */
-  .flow-canvas {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 1.15rem; overflow-x: auto; margin: 1rem 0;
-  }
-  .flow-track { display: flex; align-items: stretch; gap: .55rem; min-width: 640px; }
-  .flow-node {
-    flex: 1; min-width: 140px; padding: .8rem .9rem;
-    border-radius: 8px; border: 1px solid var(--border);
-    background: var(--surface-subtle);
-    display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .flow-node.is-pain { background: var(--rose-bg); border-color: var(--rose-border); }
-  .flow-node.is-gain { background: var(--emerald-bg); border-color: var(--emerald-border); }
-  .flow-node.is-core { background: var(--accent-bg); border-color: var(--accent-border); }
-  .flow-step { font-size: .67rem; font-weight: 700; color: var(--fg-muted); text-transform: uppercase; margin-bottom: .22rem; }
-  .flow-title { font-size: .85rem; font-weight: 700; color: var(--fg); margin-bottom: .22rem; }
-  .flow-desc { font-size: .75rem; color: var(--fg-secondary); line-height: 1.5; }
-  .flow-arrow { display: flex; align-items: center; justify-content: center; color: var(--fg-muted); font-size: 1rem; flex-shrink: 0; }
-
   /* ===== Segmented Tabs ===== */
   .tab-group { margin: 1rem 0; }
   .tab-bar {
     display: inline-flex; flex-wrap: wrap; gap: .25rem;
     padding: .24rem; border-radius: 8px;
-    background: var(--surface-subtle); border: 1px solid var(--border);
-    margin-bottom: .85rem;
+    background: var(--surface-subtle); border: 1px solid var(--border); margin-bottom: .85rem;
   }
   .tab-btn {
     padding: .34rem .78rem; border-radius: 6px; border: none;
@@ -460,11 +424,8 @@
   .tab-panel.is-active { display: block; }
   .print-tab-title { display: none; font-size: .82rem; font-weight: 700; color: var(--accent-fg); margin: .7rem 0 .35rem; }
 
-  /* ===== Tables ===== */
-  .table-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; overflow-x: auto; margin: 1rem 0;
-  }
+  /* ===== Tables & Lists ===== */
+  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; margin: 1rem 0; }
   table { width: 100%; border-collapse: collapse; font-size: .84rem; }
   thead th {
     background: var(--surface-subtle); color: var(--fg-muted);
@@ -482,7 +443,6 @@
   }
   table.kv tr:last-child th { border-bottom: none; }
 
-  /* ===== Lists & Roadmap ===== */
   ul.clean-list { list-style: none; padding: 0; margin: .25rem 0; }
   ul.clean-list li {
     position: relative; padding-left: 1.1rem; margin-bottom: .36rem;
@@ -495,18 +455,6 @@
   ul.clean-list.is-ok li::before { background: var(--emerald); }
   ul.clean-list.is-rose li::before { background: var(--rose); }
   ul.clean-list.is-amber li::before { background: var(--amber); }
-
-  .roadmap {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: .9rem; margin: 1rem 0;
-  }
-  .rm-step {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 1rem 1.1rem;
-  }
-  .rm-phase { font-size: .71rem; font-weight: 700; color: var(--accent-fg); text-transform: uppercase; letter-spacing: .06em; }
-  .rm-title { font-size: .91rem; font-weight: 700; color: var(--fg); margin: .2rem 0 .3rem; }
-  .rm-desc { font-size: .81rem; color: var(--fg-secondary); line-height: 1.6; margin: 0; }
 
   /* ===== Accordions (<details class="fold">) ===== */
   details.fold {
@@ -525,7 +473,10 @@
   details.fold[open] .fold-chevron { transform: rotate(180deg); }
   .fold-content { padding: .9rem 1.1rem 1.05rem; border-top: 1px solid var(--border); font-size: .84rem; color: var(--fg-secondary); }
 
-  /* ===== Responsive (< 768px) & Print ===== */
+  /* ===== Responsive & Print ===== */
+  @media (max-width: 860px) {
+    .guardrail-grid { grid-template-columns: repeat(2, 1fr); }
+  }
   @media (max-width: 767px) {
     .app-shell, html[data-sidebar="collapsed"] .app-shell { grid-template-columns: minmax(0, 1fr); }
     .mobile-bar { display: flex; }
@@ -540,8 +491,8 @@
   }
   @media (max-width: 720px) {
     .span-6, .span-4, .span-3 { grid-column: span 12; }
-    .split-2, .viz-split { grid-template-columns: 1fr; }
-    .bar-row { grid-template-columns: 110px 1fr 74px; }
+    .split-2, .viz-split, .guardrail-grid { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 92px 1fr 96px; }
   }
   @media print {
     :root, html[data-theme="dark"] {
@@ -552,7 +503,7 @@
     .sidebar, .reopen-btn, .mobile-bar, .sb-backdrop { display: none !important; }
     .app-shell { display: block !important; }
     .content-wrap { max-width: 100% !important; padding: 0 !important; }
-    .card, .split-card, .table-card, .flow-canvas, .rm-step, details.fold, .banner {
+    .card, .split-card, .table-card, .diagram-card, .guardrail-card, details.fold, .banner {
       box-shadow: none !important; break-inside: avoid;
     }
     .tab-bar { display: none !important; }
@@ -605,22 +556,43 @@
     <nav class="sb-nav">
       <div class="sb-group-label">Overview</div>
       <ul class="sb-list">
-        <li><a href="#sec-summary" class="sb-link is-active"><span class="sb-num mono">00</span>全体サマリー・KPI</a></li>
-        <li><a href="#sec-problem" class="sb-link"><span class="sb-num mono">01</span>背景と課題（As-Is/To-Be）</a></li>
-        <li><a href="#sec-scope" class="sb-link"><span class="sb-num mono">02</span>スコープ境界</a></li>
+        <li><a href="#sec-summary" class="sb-link is-active"><span class="sb-num mono">00</span>全体サマリー・目標KPI</a></li>
+        <li>
+          <a href="#sec-problem" class="sb-link"><span class="sb-num mono">01</span>背景と課題（As-Is/To-Be）</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-impact-chart" class="sb-sublink">改善インパクト比較図</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-scope" class="sb-link"><span class="sb-num mono">02</span>スコープ境界</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-scope-svg" class="sb-sublink">システム境界コンテキスト図</a></li>
+          </ul>
+        </li>
       </ul>
 
       <div class="sb-group-label">Specifications</div>
       <ul class="sb-list">
-        <li><a href="#sec-flow" class="sb-link"><span class="sb-num mono">03</span>利用者と業務フロー</a></li>
         <li>
-          <a href="#sec-features" class="sb-link"><span class="sb-num mono">04</span>機能・画面一覧</a>
+          <a href="#sec-flow" class="sb-link"><span class="sb-num mono">03</span>利用者と業務フロー</a>
           <ul class="sb-sublist">
-            <li><a href="#sub-priority" class="sb-sublink">優先度構成比</a></li>
+            <li><a href="#sub-swimlane" class="sb-sublink">役割別スイムレーン図</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-features" class="sb-link"><span class="sb-num mono">04</span>画面構成・機能一覧</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-screen-map" class="sb-sublink">画面遷移・サイトマップ</a></li>
+            <li><a href="#sub-priority" class="sb-sublink">優先度・4象限マップ</a></li>
             <li><a href="#sub-feature-table" class="sb-sublink">機能一覧テーブル</a></li>
           </ul>
         </li>
-        <li><a href="#sec-nfr" class="sb-link"><span class="sb-num mono">05</span>運用・非機能・制約</a></li>
+        <li>
+          <a href="#sec-nfr" class="sb-link"><span class="sb-num mono">05</span>権限・運用・非機能</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-perm-svg" class="sb-sublink">ロール別権限マトリクス図</a></li>
+          </ul>
+        </li>
       </ul>
 
       <div class="sb-group-label">Alignment</div>
@@ -628,7 +600,8 @@
         <li>
           <a href="#sec-roadmap" class="sb-link"><span class="sb-num mono">06</span>計画・仮定・未決事項</a>
           <ul class="sb-sublist">
-            <li><a href="#sub-open-questions" class="sb-sublink">仮定・未決論点</a></li>
+            <li><a href="#sub-gantt" class="sb-sublink">フェーズ進行ガントバー</a></li>
+            <li><a href="#sub-open-questions" class="sb-sublink">合意進捗・未決論点</a></li>
           </ul>
         </li>
       </ul>
@@ -655,7 +628,7 @@
   <div class="main-pane">
     <main class="content-wrap">
 
-      <!-- 00 Summary -->
+      <!-- 00 Executive Summary & KPI Bento -->
       <section id="sec-summary">
         <div class="hero">
           <div class="hero-meta">
@@ -671,8 +644,8 @@
         <div class="bento-grid">
           <div class="card span-12">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
-              <span class="mono" style="font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-muted);">Executive Overview</span>
-              <span class="pill pill-neutral">{{PRIMARY_USERS}}</span>
+              <span class="mono" style="font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-muted);">30-Second Overview</span>
+              <span class="pill pill-neutral">対象利用者: {{PRIMARY_USERS}}</span>
             </div>
             <div class="thesis-list">
               <div class="thesis-item">
@@ -691,22 +664,22 @@
           </div>
 
           <div class="card span-4">
-            <div class="stat-label">目標インパクト（KPI）</div>
+            <div class="stat-label">目標インパクト（主要KPI）</div>
             <div class="stat-row">
               <span class="stat-value mono">{{KPI_1_VALUE}}</span>
               <span class="pill pill-emerald">{{KPI_1_BADGE}}</span>
             </div>
-            <div class="meter-track"><div class="meter-fill emerald" style="width: 75%"></div></div>
+            <div class="meter-track"><div class="meter-fill emerald" style="width: 78%"></div></div>
             <div class="stat-note">{{KPI_1_DESC}}</div>
           </div>
 
           <div class="card span-4">
-            <div class="stat-label">対象ユーザー規模</div>
+            <div class="stat-label">対象ユーザー・利用規模</div>
             <div class="stat-row">
               <span class="stat-value mono">{{KPI_2_VALUE}}</span>
               <span class="pill pill-accent">{{KPI_2_BADGE}}</span>
             </div>
-            <div class="meter-track"><div class="meter-fill" style="width: 60%"></div></div>
+            <div class="meter-track"><div class="meter-fill" style="width: 65%"></div></div>
             <div class="stat-note">{{KPI_2_DESC}}</div>
           </div>
 
@@ -722,29 +695,60 @@
         </div>
       </section>
 
-      <!-- 01 Problem -->
+      <!-- 01 Problem & Before/After Impact (Diagram 1: Multi-Metric Impact Bars) -->
       <section class="sec-block" id="sec-problem">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">01</span>
             <h2>背景と課題（現行 As-Is → 導入後 To-Be）</h2>
           </div>
-          <span class="sec-sub">業務負荷と品質がどう改善されるか</span>
+          <span class="sec-sub">どの業務負荷がどれだけ削減されるかの定量比較</span>
         </div>
         <p>{{BACKGROUND_TEXT}}</p>
 
-        <div class="card" style="margin:1rem 0;">
-          <div class="stat-label">業務リードタイム短縮イメージ</div>
-          <div class="bar-compare">
-            <div class="bar-row">
-              <span>現行（As-Is）</span>
-              <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--rose);"></div></div>
-              <span class="bar-val mono">{{AS_IS_METRIC}}</span>
+        <!-- DIAGRAM 1: Multi-Metric Before/After Impact Chart -->
+        <div class="diagram-card" id="sub-impact-chart">
+          <div class="diagram-caption">
+            <span>Fig 01. 現行（As-Is）vs 導入後（To-Be）業務負荷・リードタイム比較</span>
+            <span class="pill pill-emerald">定量改善ターゲット</span>
+          </div>
+          <div class="impact-grid">
+            <div class="impact-item">
+              <div class="impact-head">
+                <span>① {{METRIC_1_TITLE}}</span>
+                <span class="pill pill-emerald">{{METRIC_1_DELTA}}</span>
+              </div>
+              <div class="bar-compare">
+                <div class="bar-row">
+                  <span>現行（As-Is）</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--rose);"></div></div>
+                  <span class="bar-val mono">{{METRIC_1_ASIS}}</span>
+                </div>
+                <div class="bar-row">
+                  <span>導入後（To-Be）</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:{{METRIC_1_TOBE_PCT}}%;background:var(--emerald);"></div></div>
+                  <span class="bar-val mono">{{METRIC_1_TOBE}}</span>
+                </div>
+              </div>
             </div>
-            <div class="bar-row">
-              <span>導入後（To-Be）</span>
-              <div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--emerald);"></div></div>
-              <span class="bar-val mono">{{TO_BE_METRIC}}</span>
+
+            <div class="impact-item">
+              <div class="impact-head">
+                <span>② {{METRIC_2_TITLE}}</span>
+                <span class="pill pill-emerald">{{METRIC_2_DELTA}}</span>
+              </div>
+              <div class="bar-compare">
+                <div class="bar-row">
+                  <span>現行（As-Is）</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--rose);"></div></div>
+                  <span class="bar-val mono">{{METRIC_2_ASIS}}</span>
+                </div>
+                <div class="bar-row">
+                  <span>導入後（To-Be）</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:{{METRIC_2_TOBE_PCT}}%;background:var(--emerald);"></div></div>
+                  <span class="bar-val mono">{{METRIC_2_TOBE}}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -758,6 +762,7 @@
             <ul class="clean-list is-rose">
               <li>{{AS_IS_1}}</li>
               <li>{{AS_IS_2}}</li>
+              <li>{{AS_IS_3}}</li>
             </ul>
           </div>
           <div class="split-card">
@@ -768,61 +773,87 @@
             <ul class="clean-list is-ok">
               <li>{{TO_BE_1}}</li>
               <li>{{TO_BE_2}}</li>
+              <li>{{TO_BE_3}}</li>
             </ul>
           </div>
         </div>
       </section>
 
-      <!-- 02 Scope -->
+      <!-- 02 Scope Boundary (Diagram 2: System Context & Dashed In-Scope Boundary SVG) -->
       <section class="sec-block" id="sec-scope">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">02</span>
             <h2>スコープ境界（今回やること・やらないこと）</h2>
           </div>
-          <span class="sec-sub">認識ズレを防ぐシステム境界図と対象区分</span>
+          <span class="sec-sub">認識ズレを防ぐシステムコンテキスト境界図</span>
         </div>
 
-        <div class="diagram-card">
+        <!-- DIAGRAM 2: System Context & Scope Boundary SVG -->
+        <div class="diagram-card" id="sub-scope-svg">
           <div class="diagram-caption">
-            <span>Fig 02. システムコンテキスト・スコープ境界図</span>
-            <span class="pill pill-accent">破線枠内＝今回構築範囲</span>
+            <span>Fig 02. システムコンテキスト＆スコープ境界図</span>
+            <span class="pill pill-accent">青破線枠内＝Phase 1 構築範囲</span>
           </div>
           <div class="svg-box">
-            <svg viewBox="0 0 680 210" role="img" aria-label="システムスコープ境界図">
+            <svg viewBox="0 0 720 250" role="img" aria-label="システムスコープ境界図">
               <defs>
-                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <marker id="arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
                 </marker>
-                <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/>
+                </marker>
+                <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--fg-muted)"/>
                 </marker>
               </defs>
+
               <!-- Left: Actors -->
-              <rect x="16" y="64" width="124" height="82" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
-              <text x="78" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{PRIMARY_USERS}}</text>
-              <text x="78" y="116" text-anchor="middle" font-size="11" fill="var(--fg-muted)">PC / スマホ操作</text>
+              <text x="78" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-muted)">利用者アクター</text>
+              <rect x="14" y="36" width="128" height="62" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="78" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{ACTOR_1}}</text>
+              <text x="78" y="80" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">PC / スマホ操作</text>
 
-              <!-- Center: In-Scope Boundary -->
-              <rect x="176" y="16" width="328" height="178" rx="12" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
-              <text x="340" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-fg)">今回スコープ内（In-Scope）</text>
-              <rect x="198" y="64" width="132" height="82" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
-              <text x="264" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{IN_SCOPE_BOX_1}}</text>
-              <text x="264" y="120" text-anchor="middle" font-size="11" fill="var(--fg-muted)">画面・入力制御</text>
+              <rect x="14" y="114" width="128" height="62" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="78" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{ACTOR_2}}</text>
+              <text x="78" y="158" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">承認・実績管理</text>
 
-              <rect x="352" y="64" width="132" height="82" rx="8" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5"/>
-              <text x="418" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{IN_SCOPE_BOX_2}}</text>
-              <text x="418" y="120" text-anchor="middle" font-size="11" fill="var(--fg-muted)">集計・権限・出力</text>
+              <!-- Center: In-Scope Dashed Boundary -->
+              <rect x="176" y="16" width="346" height="216" rx="14" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="349" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-fg)">✅ 今回構築スコープ（In-Scope: Phase 1 MVP）</text>
 
-              <!-- Right: Out-of-Scope / External -->
-              <rect x="540" y="64" width="124" height="82" rx="8" fill="var(--rose-bg)" stroke="var(--rose-border)"/>
-              <text x="602" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="var(--rose-fg)">{{OUT_SCOPE_BOX}}</text>
-              <text x="602" y="116" text-anchor="middle" font-size="11" fill="var(--fg-muted)">今回改修対象外</text>
+              <rect x="196" y="54" width="144" height="72" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="268" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{IN_SCOPE_BOX_1}}</text>
+              <text x="268" y="101" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">入力検証・下書き保存</text>
+
+              <rect x="360" y="54" width="144" height="72" rx="9" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5"/>
+              <text x="432" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{IN_SCOPE_BOX_2}}</text>
+              <text x="432" y="101" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">承認判定・履歴記録</text>
+
+              <rect x="196" y="142" width="308" height="70" rx="9" fill="var(--surface)" stroke="var(--accent-border)" stroke-width="1.5"/>
+              <text x="350" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{IN_SCOPE_BOX_3}}</text>
+              <text x="350" y="190" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">権限管理・ステータス集計・標準CSV出力</text>
+
+              <!-- Right Top: External Integration (In-Scope Connector) -->
+              <text x="634" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-muted)">外部・対象外領域</text>
+              <rect x="558" y="36" width="148" height="78" rx="8" fill="var(--emerald-bg)" stroke="var(--emerald-border)" stroke-width="1.5"/>
+              <text x="632" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">{{EXT_SYSTEM_IN}}</text>
+              <text x="632" y="80" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">認証 / 通知API連携</text>
+              <text x="632" y="96" text-anchor="middle" font-size="10" fill="var(--emerald-fg)">（連携のみ対象）</text>
+
+              <!-- Right Bottom: Out of Scope -->
+              <rect x="558" y="132" width="148" height="86" rx="8" fill="var(--rose-bg)" stroke="var(--rose-border)" stroke-width="1.5"/>
+              <text x="632" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--rose-fg)">🚫 {{OUT_SCOPE_BOX}}</text>
+              <text x="632" y="177" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">既存システム内部改修</text>
+              <text x="632" y="195" text-anchor="middle" font-size="10" fill="var(--rose-fg)">（今回対象外・CSV受渡）</text>
 
               <!-- Connectors -->
-              <line x1="140" y1="105" x2="194" y2="105" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-b)"/>
-              <line x1="330" y1="105" x2="348" y2="105" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-b)"/>
-              <line x1="484" y1="105" x2="536" y2="105" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-m)"/>
+              <line x1="142" y1="67" x2="192" y2="78" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-accent)"/>
+              <line x1="142" y1="145" x2="192" y2="168" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-accent)"/>
+              <line x1="340" y1="90" x2="356" y2="90" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-accent)"/>
+              <line x1="504" y1="80" x2="554" y2="75" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
+              <line x1="504" y1="177" x2="554" y2="177" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-muted)"/>
             </svg>
           </div>
         </div>
@@ -830,20 +861,21 @@
         <div class="split-2">
           <div class="split-card">
             <div class="split-head">
-              <h4>スコープ内（今回対象）</h4>
+              <h4>スコープ内（Phase 1 でやること）</h4>
               <span class="pill pill-accent">In Scope</span>
             </div>
             <ul class="clean-list">
               <li>{{IN_SCOPE_1}}</li>
               <li>{{IN_SCOPE_2}}</li>
+              <li>{{IN_SCOPE_3}}</li>
             </ul>
           </div>
           <div class="split-card">
             <div class="split-head">
-              <h4>スコープ外（今回対象外 / 次期以降）</h4>
-              <span class="pill pill-neutral">Out of Scope</span>
+              <h4>スコープ外（今回やらないこと / Phase 2送り）</h4>
+              <span class="pill pill-rose">Out of Scope</span>
             </div>
-            <ul class="clean-list is-amber">
+            <ul class="clean-list is-rose">
               <li>{{OUT_SCOPE_1}}</li>
               <li>{{OUT_SCOPE_2}}</li>
             </ul>
@@ -851,118 +883,212 @@
         </div>
       </section>
 
-      <!-- 03 Flow -->
+      <!-- 03 User Roles & Swimlane Flow (Diagram 3: Multi-Role Swimlane SVG with Tabs) -->
       <section class="sec-block" id="sec-flow">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">03</span>
-            <h2>利用者と業務フローの変化</h2>
+            <h2>利用者と業務フローの変化（スイムレーン図）</h2>
           </div>
-          <span class="sec-sub">タブで導入後フローと現行フローを切替</span>
+          <span class="sec-sub">誰が・どこで操作し、どこが自動化されるか</span>
         </div>
 
-        <div class="tab-group" data-tabs>
+        <div class="tab-group" data-tabs id="sub-swimlane">
           <div class="tab-bar" role="tablist">
-            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="flow-tobe">導入後フロー（To-Be）</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="flow-asis">現行フロー（As-Is）</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="flow-tobe">導入後スイムレーン（To-Be）</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="flow-asis">現行ボトルネックフロー（As-Is）</button>
           </div>
 
+          <!-- DIAGRAM 3A: To-Be 3-Lane Swimlane SVG -->
           <div class="tab-panel is-active" id="flow-tobe" role="tabpanel">
-            <div class="print-tab-title">導入後フロー（To-Be）</div>
-            <div class="flow-canvas">
-              <div class="flow-track">
-                <div class="flow-node">
-                  <div class="flow-step mono">Step 01</div>
-                  <div class="flow-title">{{STEP_B1}}</div>
-                  <div class="flow-desc">{{STEP_B1_SUB}}</div>
-                </div>
-                <div class="flow-arrow">→</div>
-                <div class="flow-node is-gain">
-                  <div class="flow-step mono">Step 02 · 自動化</div>
-                  <div class="flow-title">{{STEP_B2}}</div>
-                  <div class="flow-desc">{{STEP_B2_SUB}}</div>
-                </div>
-                <div class="flow-arrow">→</div>
-                <div class="flow-node is-core">
-                  <div class="flow-step mono">Step 03 · 可視化</div>
-                  <div class="flow-title">{{STEP_B3}}</div>
-                  <div class="flow-desc">{{STEP_B3_SUB}}</div>
-                </div>
+            <div class="print-tab-title">導入後スイムレーン（To-Be）</div>
+            <div class="diagram-card" style="margin-top:0;">
+              <div class="diagram-caption">
+                <span>Fig 03A. 導入後（To-Be）役割別スイムレーン業務フロー</span>
+                <span class="pill pill-emerald">緑枠＝自動化・手戻り解消ポイント</span>
+              </div>
+              <div class="svg-box">
+                <svg viewBox="0 0 720 258" role="img" aria-label="導入後スイムレーン業務フロー">
+                  <!-- Lane Backgrounds -->
+                  <rect x="8" y="10" width="704" height="76" rx="8" fill="var(--surface-subtle)" stroke="var(--border)"/>
+                  <rect x="8" y="92" width="704" height="76" rx="8" fill="var(--accent-bg)" stroke="var(--accent-border)"/>
+                  <rect x="8" y="174" width="704" height="76" rx="8" fill="var(--surface-subtle)" stroke="var(--border)"/>
+
+                  <!-- Lane Headers -->
+                  <text x="68" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{ACTOR_1}}</text>
+                  <text x="68" y="62" text-anchor="middle" font-size="10" fill="var(--fg-muted)">（現場入力）</text>
+
+                  <text x="68" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent-fg)">本システム</text>
+                  <text x="68" y="144" text-anchor="middle" font-size="10" fill="var(--accent-fg)">（自動処理）</text>
+
+                  <text x="68" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{ACTOR_2}}</text>
+                  <text x="68" y="226" text-anchor="middle" font-size="10" fill="var(--fg-muted)">（承認・管理）</text>
+
+                  <line x1="128" y1="10" x2="128" y2="250" stroke="var(--border-strong)" stroke-width="1.2"/>
+
+                  <!-- Step Nodes -->
+                  <!-- Step 1: Actor 1 -->
+                  <rect x="148" y="24" width="146" height="48" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4"/>
+                  <text x="221" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">① {{STEP_B1}}</text>
+                  <text x="221" y="61" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{STEP_B1_SUB}}</text>
+
+                  <!-- Step 2: System Auto -->
+                  <rect x="148" y="106" width="166" height="48" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
+                  <text x="231" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">② ✨ {{STEP_B2}}</text>
+                  <text x="231" y="143" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{STEP_B2_SUB}}</text>
+
+                  <!-- Step 3: Actor 2 Approve -->
+                  <rect x="348" y="188" width="162" height="48" rx="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+                  <text x="429" y="209" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">③ {{STEP_B3}}</text>
+                  <text x="429" y="225" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{STEP_B3_SUB}}</text>
+
+                  <!-- Step 4: System Auto Ledger/Export -->
+                  <rect x="536" y="106" width="158" height="48" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
+                  <text x="615" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">④ ✨ {{STEP_B4}}</text>
+                  <text x="615" y="143" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{STEP_B4_SUB}}</text>
+
+                  <!-- Arrows -->
+                  <line x1="221" y1="72" x2="221" y2="102" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-accent)"/>
+                  <path d="M 314 130 L 332 130 L 332 212 L 344 212" fill="none" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
+                  <path d="M 510 212 L 524 212 L 524 130 L 532 130" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-accent)"/>
+                </svg>
               </div>
             </div>
           </div>
 
+          <!-- DIAGRAM 3B: As-Is Bottleneck Flow SVG -->
           <div class="tab-panel" id="flow-asis" role="tabpanel">
-            <div class="print-tab-title">現行フロー（As-Is）</div>
-            <div class="flow-canvas">
-              <div class="flow-track">
-                <div class="flow-node">
-                  <div class="flow-step mono">Step 01</div>
-                  <div class="flow-title">{{STEP_A1}}</div>
-                  <div class="flow-desc">{{STEP_A1_SUB}}</div>
-                </div>
-                <div class="flow-arrow">→</div>
-                <div class="flow-node is-pain">
-                  <div class="flow-step mono">Step 02 · ボトルネック</div>
-                  <div class="flow-title">{{STEP_A2}}</div>
-                  <div class="flow-desc">{{STEP_A2_SUB}}</div>
-                </div>
-                <div class="flow-arrow">→</div>
-                <div class="flow-node">
-                  <div class="flow-step mono">Step 03</div>
-                  <div class="flow-title">{{STEP_A3}}</div>
-                  <div class="flow-desc">{{STEP_A3_SUB}}</div>
-                </div>
+            <div class="print-tab-title">現行ボトルネックフロー（As-Is）</div>
+            <div class="diagram-card" style="margin-top:0;">
+              <div class="diagram-caption">
+                <span>Fig 03B. 現行（As-Is）業務フローとボトルネック発生箇所</span>
+                <span class="pill pill-rose">赤枠＝手作業・手戻り・滞留箇所</span>
+              </div>
+              <div class="svg-box">
+                <svg viewBox="0 0 720 135" role="img" aria-label="現行ボトルネックフロー">
+                  <rect x="16" y="26" width="198" height="82" rx="9" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+                  <text x="115" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">Step 01: {{STEP_A1}}</text>
+                  <text x="115" y="76" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">{{STEP_A1_SUB}}</text>
+
+                  <rect x="260" y="26" width="200" height="82" rx="9" fill="var(--rose-bg)" stroke="var(--rose)" stroke-width="1.8"/>
+                  <text x="360" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--rose-fg)">⚠️ Step 02: {{STEP_A2}}</text>
+                  <text x="360" y="76" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">{{STEP_A2_SUB}}</text>
+
+                  <rect x="506" y="26" width="198" height="82" rx="9" fill="var(--rose-bg)" stroke="var(--rose-border)" stroke-width="1.5"/>
+                  <text x="605" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--rose-fg)">⚠️ Step 03: {{STEP_A3}}</text>
+                  <text x="605" y="76" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">{{STEP_A3_SUB}}</text>
+
+                  <line x1="214" y1="67" x2="254" y2="67" stroke="var(--fg-muted)" stroke-width="1.8" marker-end="url(#arr-muted)"/>
+                  <line x1="460" y1="67" x2="500" y2="67" stroke="var(--fg-muted)" stroke-width="1.8" marker-end="url(#arr-muted)"/>
+                </svg>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 04 Features -->
+      <!-- 04 Screen Map, Priority Matrix & Feature List (Diagram 4 + Diagram 5) -->
       <section class="sec-block" id="sec-features">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">04</span>
-            <h2>機能・画面一覧と優先度マトリクス</h2>
+            <h2>画面遷移マップ・優先度判断・機能一覧</h2>
           </div>
-          <span class="sec-sub">優先度ドーナツ図 ＆ 効果×実装負荷マップ</span>
+          <span class="sec-sub">作る画面の全体像とMVPスコープの優先順位</span>
         </div>
 
-        <h3 id="sub-priority">優先度バランスと2軸マトリクス</h3>
+        <!-- DIAGRAM 4: Screen Transition & Sitemap SVG -->
+        <div class="diagram-card" id="sub-screen-map">
+          <div class="diagram-caption">
+            <span>Fig 04. 画面構成・画面遷移マップ（どのロールがどの画面を使うか）</span>
+            <span class="pill pill-accent">実線＝MVP必須画面 ／ 破線＝拡張画面</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 720 210" role="img" aria-label="画面遷移・サイトマップ">
+              <!-- Entry Auth -->
+              <rect x="16" y="72" width="122" height="64" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="77" y="99" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{SCREEN_ENTRY}}</text>
+              <text x="77" y="117" text-anchor="middle" font-size="10" fill="var(--fg-muted)">全利用者共通</text>
+
+              <!-- Hub Dashboard -->
+              <rect x="180" y="64" width="154" height="80" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+              <text x="257" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-fg)">{{SCREEN_HUB}}</text>
+              <text x="257" y="115" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">未対応件数・通知一覧</text>
+
+              <!-- Child Screens -->
+              <rect x="386" y="14" width="152" height="52" rx="8" fill="var(--surface)" stroke="var(--rose)" stroke-width="1.5"/>
+              <text x="462" y="37" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{SCREEN_1}} [Must]</text>
+              <text x="462" y="53" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{ACTOR_1}}向け</text>
+
+              <rect x="386" y="78" width="152" height="52" rx="8" fill="var(--surface)" stroke="var(--rose)" stroke-width="1.5"/>
+              <text x="462" y="101" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{SCREEN_2}} [Must]</text>
+              <text x="462" y="117" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{ACTOR_2}}向け</text>
+
+              <rect x="386" y="142" width="152" height="52" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="462" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{SCREEN_3}} [Should]</text>
+              <text x="462" y="181" text-anchor="middle" font-size="10" fill="var(--fg-muted)">管理者向け</text>
+
+              <rect x="572" y="78" width="134" height="52" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)" stroke-dasharray="5 3"/>
+              <text x="639" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-secondary)">{{SCREEN_4}} [Could]</text>
+              <text x="639" y="117" text-anchor="middle" font-size="10" fill="var(--fg-muted)">Phase 2 拡張候補</text>
+
+              <!-- Connectors -->
+              <line x1="138" y1="104" x2="176" y2="104" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-accent)"/>
+              <path d="M 334 90 L 360 90 L 360 40 L 382 40" fill="none" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-accent)"/>
+              <line x1="334" y1="104" x2="382" y2="104" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-accent)"/>
+              <path d="M 334 118 L 360 118 L 360 168 L 382 168" fill="none" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-accent)"/>
+              <line x1="538" y1="104" x2="568" y2="104" stroke="var(--fg-muted)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-muted)"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- DIAGRAM 5: Multi-Segment Priority Donut + 2x2 Impact x Effort Matrix -->
+        <h3 id="sub-priority">Fig 05. 優先度構成比ドーナツ ＆ 業務効果×実装負荷 4象限マトリクス</h3>
         <div class="viz-split">
           <div class="card">
-            <div class="stat-label">スコープ優先度ドーナツ構成比</div>
+            <div class="stat-label">機能優先度バランス（Must / Should / Could）</div>
             <div class="donut-wrap">
               <svg class="donut-svg" viewBox="0 0 42 42" role="img" aria-label="優先度構成比">
-                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--surface-subtle)" stroke-width="5.5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--border-strong)" stroke-width="5.5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-dasharray="{{MUST_SHOULD_PCT}} 100" stroke-dashoffset="25"/>
                 <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--rose)" stroke-width="5.5" stroke-dasharray="{{MUST_PCT}} 100" stroke-dashoffset="25"/>
-                <text x="21" y="20" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--fg)">{{MUST_PCT}}%</text>
-                <text x="21" y="26.5" text-anchor="middle" font-size="4.8" fill="var(--fg-muted)">Must比率</text>
+                <text x="21" y="20" text-anchor="middle" font-size="7.2" font-weight="700" fill="var(--fg)">{{MUST_PCT}}%</text>
+                <text x="21" y="26.5" text-anchor="middle" font-size="4.5" fill="var(--fg-muted)">MVP必須</text>
               </svg>
-              <div class="stack-legend" style="flex-direction:column;gap:.38rem;margin:0;">
-                <span><i class="legend-dot" style="background:var(--rose);"></i>Must（必須）{{MUST_PCT}}%</span>
-                <span><i class="legend-dot" style="background:var(--accent);"></i>Should（重要）{{SHOULD_PCT}}%</span>
-                <span><i class="legend-dot" style="background:var(--border-strong);"></i>Could（次期）{{COULD_PCT}}%</span>
+              <div class="stack-legend" style="flex-direction:column;gap:.4rem;">
+                <span><i class="legend-dot" style="background:var(--rose);"></i><strong>Must（必須）</strong>: {{MUST_PCT}}%</span>
+                <span><i class="legend-dot" style="background:var(--accent);"></i><strong>Should（重要）</strong>: {{SHOULD_PCT}}%</span>
+                <span><i class="legend-dot" style="background:var(--border-strong);"></i><strong>Could（次期）</strong>: {{COULD_PCT}}%</span>
               </div>
             </div>
           </div>
 
           <div class="card">
-            <div class="stat-label">効果（縦）× 実装負荷（横）マップ</div>
+            <div class="stat-label">業務インパクト（縦）× 実装コスト（横）4象限マップ</div>
             <div class="svg-box">
-              <svg viewBox="0 0 380 140" style="min-width:320px;" role="img" aria-label="効果×実装負荷マップ">
-                <rect x="44" y="10" width="156" height="54" rx="4" fill="var(--emerald-bg)" opacity="0.65"/>
-                <text x="52" y="24" font-size="10" font-weight="700" fill="var(--emerald-fg)">★ MVP最優先（高効果・低負荷）</text>
-                <line x1="44" y1="64" x2="356" y2="64" stroke="var(--border-strong)" stroke-dasharray="3 3"/>
-                <line x1="200" y1="10" x2="200" y2="118" stroke="var(--border-strong)" stroke-dasharray="3 3"/>
-                <line x1="44" y1="118" x2="356" y2="118" stroke="var(--fg-muted)" stroke-width="1.2"/>
-                <line x1="44" y1="10" x2="44" y2="118" stroke="var(--fg-muted)" stroke-width="1.2"/>
-                <text x="200" y="134" text-anchor="middle" font-size="10" fill="var(--fg-muted)">実装コスト・期間（小 → 大）</text>
-                <circle cx="110" cy="40" r="6" fill="var(--rose)"/>
-                <text x="122" y="44" font-size="10.5" font-weight="600" fill="var(--fg)">{{FEAT_1_NAME}}</text>
-                <circle cx="255" cy="44" r="6" fill="var(--accent)"/>
-                <text x="267" y="48" font-size="10.5" font-weight="600" fill="var(--fg)">{{FEAT_2_NAME}}</text>
+              <svg viewBox="0 0 420 165" style="min-width:340px;" role="img" aria-label="効果×実装負荷4象限マップ">
+                <rect x="48" y="12" width="174" height="62" rx="5" fill="var(--emerald-bg)" opacity="0.7"/>
+                <text x="56" y="27" font-size="10" font-weight="700" fill="var(--emerald-fg)">★ MVP最優先（高効果・低負荷）</text>
+                <text x="232" y="27" font-size="10" font-weight="700" fill="var(--accent-fg)">計画実装（高効果・高負荷）</text>
+                <text x="56" y="90" font-size="9.5" fill="var(--fg-muted)">余力対応（低負荷）</text>
+                <text x="232" y="90" font-size="9.5" fill="var(--rose-fg)">Phase 2送り（高負荷）</text>
+
+                <line x1="48" y1="74" x2="396" y2="74" stroke="var(--border-strong)" stroke-dasharray="3 3"/>
+                <line x1="222" y1="12" x2="222" y2="136" stroke="var(--border-strong)" stroke-dasharray="3 3"/>
+                <line x1="48" y1="136" x2="396" y2="136" stroke="var(--fg-muted)" stroke-width="1.2"/>
+                <line x1="48" y1="12" x2="48" y2="136" stroke="var(--fg-muted)" stroke-width="1.2"/>
+                <text x="222" y="154" text-anchor="middle" font-size="10" fill="var(--fg-muted)">実装コスト・期間（小 → 大）</text>
+                <text x="16" y="74" text-anchor="middle" font-size="10" fill="var(--fg-muted)" transform="rotate(-90 16 74)">業務効果</text>
+
+                <!-- Feature Plots -->
+                <circle cx="106" cy="44" r="6" fill="var(--rose)"/>
+                <text x="117" y="48" font-size="10.5" font-weight="700" fill="var(--fg)">{{FEAT_1_NAME}}</text>
+                <circle cx="145" cy="60" r="6" fill="var(--rose)"/>
+                <text x="156" y="64" font-size="10.5" font-weight="700" fill="var(--fg)">{{FEAT_2_NAME}}</text>
+                <circle cx="272" cy="48" r="6" fill="var(--accent)"/>
+                <text x="283" y="52" font-size="10.5" font-weight="600" fill="var(--fg)">{{FEAT_3_NAME}}</text>
+                <circle cx="310" cy="112" r="5.5" fill="var(--fg-muted)"/>
+                <text x="321" y="116" font-size="10" fill="var(--fg-muted)">{{FEAT_4_NAME}}</text>
               </svg>
             </div>
           </div>
@@ -972,7 +1098,7 @@
         <div class="table-card">
           <table>
             <thead>
-              <tr><th>領域 / 画面</th><th>機能名</th><th>誰が・何のために使うか</th><th>優先度</th><th>状態</th></tr>
+              <tr><th>領域 / 画面</th><th>機能名</th><th>誰が・何のために使うか</th><th>優先度</th><th>合意状態</th></tr>
             </thead>
             <tbody>
               <tr>
@@ -986,70 +1112,173 @@
                 <td>{{FEAT_2_AREA}}</td>
                 <td><strong>{{FEAT_2_NAME}}</strong></td>
                 <td>{{FEAT_2_DESC}}</td>
+                <td><span class="pill pill-rose">Must</span></td>
+                <td><span class="pill pill-emerald">確定</span></td>
+              </tr>
+              <tr>
+                <td>{{FEAT_3_AREA}}</td>
+                <td><strong>{{FEAT_3_NAME}}</strong></td>
+                <td>{{FEAT_3_DESC}}</td>
                 <td><span class="pill pill-accent">Should</span></td>
-                <td><span class="pill pill-amber">仮定</span></td>
+                <td><span class="pill pill-amber">⚠️仮定</span></td>
+              </tr>
+              <tr>
+                <td>{{FEAT_4_AREA}}</td>
+                <td><strong>{{FEAT_4_NAME}}</strong></td>
+                <td>{{FEAT_4_DESC}}</td>
+                <td><span class="pill pill-neutral">Could</span></td>
+                <td><span class="pill pill-rose">❓未決</span></td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- 05 NFR -->
+      <!-- 05 Permissions, Security & Non-Functional Guardrails (Diagram 6: Role Matrix SVG + Guardrail Tiles) -->
       <section class="sec-block" id="sec-nfr">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">05</span>
-            <h2>運用・非機能・制約条件</h2>
+            <h2>権限マトリクス・運用・非機能要件</h2>
           </div>
-          <span class="sec-sub">業務影響ベースでの品質・環境定義</span>
+          <span class="sec-sub">誰にどこまで見せるか ＆ 業務を止めない品質基準</span>
         </div>
 
-        <div class="table-card">
-          <table class="kv">
-            <tbody>
-              <tr><th>対応端末・ブラウザ</th><td>{{NFR_DEVICES}}</td></tr>
-              <tr><th>権限・セキュリティ</th><td>{{NFR_SECURITY}}</td></tr>
-              <tr><th>稼働時間・性能目安</th><td>{{NFR_PERFORMANCE}}</td></tr>
-              <tr><th>外部連携・データ移行</th><td>{{NFR_INTEGRATION}}</td></tr>
-            </tbody>
-          </table>
+        <!-- DIAGRAM 6: Visual Role x Capability Permission Matrix SVG -->
+        <div class="diagram-card" id="sub-perm-svg">
+          <div class="diagram-caption">
+            <span>Fig 06. ロール別アクセス権限・操作範囲マトリクス図</span>
+            <span class="pill pill-sky">● 実行可 ／ ▲ 条件付（自部門のみ） ／ － 不可</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 720 184" role="img" aria-label="ロール別権限マトリクス図">
+              <!-- Header Row -->
+              <rect x="12" y="10" width="696" height="34" rx="6" fill="var(--surface-subtle)"/>
+              <text x="95" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-muted)">利用者ロール</text>
+              <text x="245" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">申請・下書き作成</text>
+              <text x="385" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">承認・差戻し操作</text>
+              <text x="525" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">全社集計・CSV出力</text>
+              <text x="648" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">マスタ・権限設定</text>
+
+              <!-- Row 1: General User -->
+              <line x1="12" y1="86" x2="708" y2="86" stroke="var(--border)"/>
+              <text x="95" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{ACTOR_1}}</text>
+              <circle cx="245" cy="65" r="9" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
+              <text x="245" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-fg)">●</text>
+              <text x="385" y="70" text-anchor="middle" font-size="12" fill="var(--fg-muted)">－</text>
+              <text x="525" y="70" text-anchor="middle" font-size="11" fill="var(--amber-fg)">▲ 自分のみ閲覧</text>
+              <text x="648" y="70" text-anchor="middle" font-size="12" fill="var(--fg-muted)">－</text>
+
+              <!-- Row 2: Approver -->
+              <line x1="12" y1="132" x2="708" y2="132" stroke="var(--border)"/>
+              <text x="95" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{ACTOR_2}}</text>
+              <circle cx="245" cy="109" r="9" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
+              <text x="245" y="113" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-fg)">●</text>
+              <text x="385" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">▲ 自部門のみ</text>
+              <text x="525" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">▲ 自部門のみ</text>
+              <text x="648" y="114" text-anchor="middle" font-size="12" fill="var(--fg-muted)">－</text>
+
+              <!-- Row 3: Admin -->
+              <text x="95" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-fg)">システム管理者</text>
+              <circle cx="245" cy="153" r="9" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
+              <text x="245" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-fg)">●</text>
+              <circle cx="385" cy="153" r="9" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
+              <text x="385" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-fg)">●</text>
+              <circle cx="525" cy="153" r="9" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
+              <text x="525" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-fg)">●</text>
+              <circle cx="648" cy="153" r="9" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.6"/>
+              <text x="648" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent-fg)">●</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="guardrail-grid">
+          <div class="guardrail-card">
+            <div class="guardrail-tag mono">Devices</div>
+            <div class="guardrail-title">対応端末・ブラウザ</div>
+            <p class="guardrail-desc">{{NFR_DEVICES}}</p>
+          </div>
+          <div class="guardrail-card">
+            <div class="guardrail-tag mono">Security</div>
+            <div class="guardrail-title">認証・監査ログ</div>
+            <p class="guardrail-desc">{{NFR_SECURITY}}</p>
+          </div>
+          <div class="guardrail-card">
+            <div class="guardrail-tag mono">Availability</div>
+            <div class="guardrail-title">稼働時間・性能目安</div>
+            <p class="guardrail-desc">{{NFR_PERFORMANCE}}</p>
+          </div>
+          <div class="guardrail-card">
+            <div class="guardrail-tag mono">Migration</div>
+            <div class="guardrail-title">外部連携・データ移行</div>
+            <p class="guardrail-desc">{{NFR_INTEGRATION}}</p>
+          </div>
         </div>
       </section>
 
-      <!-- 06 Roadmap & Open Questions -->
+      <!-- 06 Roadmap, Consensus Progress & Open Questions (Diagram 7 + Diagram 8) -->
       <section class="sec-block" id="sec-roadmap">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">06</span>
-            <h2>フェーズ計画・仮定・未決事項</h2>
+            <h2>フェーズ計画・合意進捗・未決事項</h2>
           </div>
-          <span class="sec-sub">ガントチャート風ロードマップと合意チェックリスト</span>
+          <span class="sec-sub">マイルストーン計画と着手前に決めるべき論点</span>
         </div>
 
-        <div class="diagram-card">
-          <div class="diagram-caption"><span>Fig 06. フェーズ進行イメージ（ガントバー）</span></div>
+        <!-- DIAGRAM 7: Multi-Track Milestone Gantt -->
+        <div class="diagram-card" id="sub-gantt">
+          <div class="diagram-caption">
+            <span>Fig 07. フェーズ進行・マイルストーンガントチャート</span>
+            <span class="pill pill-accent">MVP先行リリース → 段階拡張</span>
+          </div>
           <div class="svg-box">
             <div class="gantt">
               <div class="gantt-head">
-                <span>フェーズ</span><span>M1</span><span>M2</span><span>M3</span><span>M4</span><span>M5</span><span>M6</span>
+                <span>作業トラック</span><span>M1</span><span>M2</span><span>M3</span><span>M4</span><span>M5</span><span>M6</span>
+              </div>
+              <div class="gantt-row">
+                <span class="gantt-label">要件確定・画面プロト合意</span>
+                <div class="gantt-track"><div class="gantt-bar sky" style="grid-column: 1 / 2;">◆ 要件FIX</div></div>
               </div>
               <div class="gantt-row">
                 <span class="gantt-label">{{PHASE_1_TITLE}}</span>
-                <div class="gantt-track"><div class="gantt-bar" style="grid-column: 1 / 4;">{{PHASE_1_PERIOD}}</div></div>
+                <div class="gantt-track"><div class="gantt-bar" style="grid-column: 2 / 4;">{{PHASE_1_PERIOD}}</div></div>
+              </div>
+              <div class="gantt-row">
+                <span class="gantt-label">現場トライアル・移行準備</span>
+                <div class="gantt-track"><div class="gantt-bar amber" style="grid-column: 4 / 5;">◆ MVP稼働</div></div>
               </div>
               <div class="gantt-row">
                 <span class="gantt-label">{{PHASE_2_TITLE}}</span>
-                <div class="gantt-track"><div class="gantt-bar emerald" style="grid-column: 4 / 7;">{{PHASE_2_PERIOD}}</div></div>
+                <div class="gantt-track"><div class="gantt-bar emerald" style="grid-column: 5 / 7;">{{PHASE_2_PERIOD}}</div></div>
               </div>
             </div>
           </div>
         </div>
 
-        <h3 id="sub-open-questions">仮定・未決論点（Open Questions）</h3>
+        <!-- DIAGRAM 8: Consensus Readiness Stacked Bar -->
+        <div class="diagram-card" id="sub-open-questions">
+          <div class="diagram-caption">
+            <span>Fig 08. 要件合意ステータス内訳（確定 ／ 仮定 ／ 未決）</span>
+            <span class="pill pill-amber">未決論点の解消で仕様FIX</span>
+          </div>
+          <div class="stack-bar">
+            <div class="stack-seg" style="width:{{CONFIRMED_PCT}}%;background:var(--emerald);"></div>
+            <div class="stack-seg" style="width:{{ASSUMED_PCT}}%;background:var(--amber);"></div>
+            <div class="stack-seg" style="width:{{UNDECIDED_PCT}}%;background:var(--rose);"></div>
+          </div>
+          <div class="stack-legend">
+            <span><i class="legend-dot" style="background:var(--emerald);"></i><strong>確定済み</strong>: {{CONFIRMED_COUNT}}</span>
+            <span><i class="legend-dot" style="background:var(--amber);"></i><strong>⚠️ 仮定置き（要確認）</strong>: {{ASSUMED_COUNT}}</span>
+            <span><i class="legend-dot" style="background:var(--rose);"></i><strong>❓ 未決事項（要決定）</strong>: {{UNDECIDED_COUNT}}</span>
+          </div>
+        </div>
+
         <div class="banner is-amber">
           <span class="banner-tag mono">Decision Needed</span>
           <div class="banner-body">
-            <strong>着手前に確認・決定したい事項</strong>
+            <strong>開発着手前に確認・決定したい論点</strong>
             <p>{{OPEN_QUESTIONS_SUMMARY}}</p>
           </div>
         </div>
@@ -1057,17 +1286,17 @@
         <div class="table-card">
           <table>
             <thead>
-              <tr><th>区分</th><th>論点・仮定内容</th><th>推奨案 / 影響範囲</th><th>確認先・期限</th></tr>
+              <tr><th>区分</th><th>論点・仮定内容</th><th>推奨案 / 外れた場合の影響範囲</th><th>確認先・期限</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td><span class="pill pill-amber">仮定</span></td>
+                <td><span class="pill pill-amber">⚠️仮定</span></td>
                 <td>{{ASSUMPTION_1}}</td>
                 <td>{{ASSUMPTION_1_IMPACT}}</td>
                 <td>{{ASSUMPTION_1_OWNER}}</td>
               </tr>
               <tr>
-                <td><span class="pill pill-rose">未決</span></td>
+                <td><span class="pill pill-rose">❓未決</span></td>
                 <td>{{QUESTION_1}}</td>
                 <td>{{QUESTION_1_OPTION}}</td>
                 <td>{{QUESTION_1_OWNER}}</td>
