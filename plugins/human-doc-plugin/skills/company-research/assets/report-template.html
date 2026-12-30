@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light" data-sidebar="open">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{COMPANY_NAME}} — Company Research Report</title>
+<style>
+  /* ===== Design Tokens (Clean Minimal / Light & Dark, Zero Purple-on-Dark) ===== */
+  :root, html[data-theme="light"] {
+    --canvas: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --sidebar-bg: #f8fafc;
+    --fg: #0f172a;
+    --fg-secondary: #334155;
+    --fg-muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --accent-border: #bfdbfe;
+    --accent-fg: #1d4ed8;
+
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+    --emerald-border: #a7f3d0;
+    --emerald-fg: #047857;
+
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --amber-fg: #b45309;
+
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --rose-border: #fecdd3;
+    --rose-fg: #be123c;
+
+    --sky: #0284c7;
+    --sky-bg: #f0f9ff;
+    --sky-border: #bae6fd;
+    --sky-fg: #0369a1;
+  }
+
+  html[data-theme="dark"] {
+    --canvas: #09090b;
+    --surface: #121215;
+    --surface-subtle: #18181c;
+    --sidebar-bg: #0e0e11;
+    --fg: #f4f4f5;
+    --fg-secondary: #d4d4d8;
+    --fg-muted: #a1a1aa;
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+
+    --accent: #60a5fa;
+    --accent-bg: rgba(59, 130, 246, 0.14);
+    --accent-border: rgba(96, 165, 250, 0.3);
+    --accent-fg: #93c5fd;
+
+    --emerald: #34d399;
+    --emerald-bg: rgba(16, 185, 129, 0.14);
+    --emerald-border: rgba(52, 211, 153, 0.3);
+    --emerald-fg: #a7f3d0;
+
+    --amber: #fbbf24;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --amber-border: rgba(251, 191, 36, 0.3);
+    --amber-fg: #fde68a;
+
+    --rose: #fb7185;
+    --rose-bg: rgba(244, 63, 94, 0.14);
+    --rose-border: rgba(251, 113, 133, 0.3);
+    --rose-fg: #fecdd3;
+
+    --sky: #38bdf8;
+    --sky-bg: rgba(14, 165, 233, 0.14);
+    --sky-border: rgba(56, 189, 248, 0.3);
+    --sky-fg: #bae6fd;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: var(--canvas);
+    color: var(--fg);
+    line-height: 1.7;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: var(--accent-fg); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ===== Pattern A: Persistent Left Sidebar + Main Canvas Shell ===== */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  html[data-sidebar="collapsed"] .app-shell {
+    grid-template-columns: 0px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: sticky; top: 0; height: 100vh;
+    width: 256px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    transition: transform .22s ease, opacity .18s ease;
+    z-index: 50;
+  }
+  html[data-sidebar="collapsed"] .sidebar {
+    transform: translateX(-100%);
+    opacity: 0; pointer-events: none;
+  }
+
+  .sb-header {
+    padding: 1rem 1rem .8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-top-row {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    margin-bottom: .45rem;
+  }
+  .doc-badge {
+    font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: .15rem .48rem; border-radius: 5px;
+    background: var(--accent-bg); color: var(--accent-fg); border: 1px solid var(--accent-border);
+  }
+  .sb-collapse-btn {
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--fg-muted); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all .15s ease;
+  }
+  .sb-collapse-btn:hover { color: var(--fg); background: var(--surface-subtle); border-color: var(--border-strong); }
+  .sb-collapse-btn svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; fill: none; }
+  .sb-doc-title {
+    font-size: .84rem; font-weight: 700; color: var(--fg); line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  .sb-progress {
+    padding: .55rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .sb-progress-track {
+    flex: 1; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden;
+  }
+  .sb-progress-fill {
+    height: 100%; width: 0%; background: var(--accent); border-radius: 999px;
+    transition: width .1s linear;
+  }
+  .sb-progress-pct { font-size: .7rem; font-weight: 600; color: var(--fg-muted); min-width: 2.6em; text-align: right; }
+
+  .sb-nav {
+    flex: 1; overflow-y: auto; padding: .85rem .75rem;
+    scrollbar-width: thin;
+  }
+  .sb-group-label {
+    font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--fg-muted); padding: 0 .5rem; margin: .65rem 0 .3rem;
+  }
+  .sb-group-label:first-child { margin-top: 0; }
+  .sb-list { list-style: none; }
+  .sb-list > li { margin-bottom: .12rem; }
+  .sb-link {
+    display: flex; align-items: baseline; gap: .5rem;
+    padding: .42rem .55rem; border-radius: 6px;
+    font-size: .81rem; font-weight: 500; color: var(--fg-secondary);
+    text-decoration: none; transition: all .14s ease;
+  }
+  .sb-link:hover { background: var(--surface-subtle); color: var(--fg); text-decoration: none; }
+  .sb-link.is-active {
+    background: var(--accent-bg); color: var(--accent-fg); font-weight: 600;
+  }
+  .sb-num { font-size: .7rem; color: var(--fg-muted); min-width: 1.5em; }
+  .sb-link.is-active .sb-num { color: var(--accent-fg); }
+
+  .sb-sublist {
+    list-style: none; margin: .1rem 0 .3rem 1.05rem; padding-left: .65rem;
+    border-left: 1px solid var(--border);
+  }
+  .sb-sublink {
+    display: block; padding: .26rem .45rem; border-radius: 5px;
+    font-size: .75rem; color: var(--fg-muted); text-decoration: none;
+    transition: color .14s ease, background-color .14s ease;
+  }
+  .sb-sublink:hover { color: var(--fg); background: var(--surface-subtle); text-decoration: none; }
+
+  .sb-footer {
+    padding: .75rem .85rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex; flex-direction: column; gap: .45rem;
+  }
+  .sb-util-row { display: flex; gap: .4rem; }
+  .util-btn {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+    padding: .4rem .55rem; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--fg-secondary); font-size: .74rem; font-weight: 600;
+    cursor: pointer; transition: all .15s ease; white-space: nowrap;
+  }
+  .util-btn:hover { background: var(--surface-subtle); border-color: var(--border-strong); color: var(--fg); }
+  .util-btn svg { width: 13.5px; height: 13.5px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+  .reopen-btn {
+    position: fixed; top: 1rem; left: 1rem; z-index: 45;
+    display: none; align-items: center; gap: .4rem;
+    padding: .42rem .75rem; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--fg); font-size: .78rem; font-weight: 600;
+    box-shadow: var(--shadow-sm); cursor: pointer;
+  }
+  .reopen-btn:hover { background: var(--surface-subtle); }
+  .reopen-btn svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; fill: none; }
+  @media (min-width: 768px) and (max-width: 1080px) {
+    .app-shell { grid-template-columns: 224px minmax(0, 1fr); }
+    .sidebar { width: 224px; }
+    .content-wrap { padding: 2rem 1.5rem 4rem; }
+  }
+  @media (min-width: 768px) {
+    html[data-sidebar="collapsed"] .reopen-btn { display: inline-flex; }
+  }
+
+  .mobile-bar {
+    display: none; position: sticky; top: 0; z-index: 40;
+    height: 48px; padding: 0 1rem;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    align-items: center; justify-content: space-between; gap: .75rem;
+  }
+  .mobile-bar-title {
+    font-size: .84rem; font-weight: 700; color: var(--fg);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sb-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 48;
+    background: rgba(9, 9, 11, 0.45);
+  }
+
+  /* ===== Main Content Area ===== */
+  .main-pane { min-width: 0; }
+  .content-wrap {
+    max-width: 960px; margin: 0 auto;
+    padding: 2.5rem 2.25rem 5rem;
+  }
+  html[data-sidebar="collapsed"] .content-wrap { max-width: 1080px; }
+  section[id], h3[id] { scroll-margin-top: 2rem; }
+
+  /* ===== Hero Header ===== */
+  .hero { margin-bottom: 1.85rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .hero-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem;
+    margin-bottom: .75rem; font-size: .78rem; color: var(--fg-muted);
+  }
+  .hero h1 {
+    font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+    font-weight: 700; letter-spacing: -.025em; line-height: 1.28;
+    color: var(--fg); margin-bottom: .65rem;
+  }
+  .hero-lede { font-size: .98rem; color: var(--fg-secondary); max-width: 54em; line-height: 1.75; margin: 0; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+
+  /* ===== Bento Grid & Metric Cards ===== */
+  .bento-grid {
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: .95rem;
+    margin-bottom: 1.25rem;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .span-12 { grid-column: span 12; }
+  .span-6  { grid-column: span 6; }
+  .span-4  { grid-column: span 4; }
+  .span-3  { grid-column: span 3; }
+
+  .thesis-list {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .85rem; margin-top: .8rem;
+  }
+  .thesis-item {
+    padding: .85rem .95rem; border-radius: 8px;
+    background: var(--surface-subtle); border: 1px solid var(--border);
+  }
+  .thesis-label {
+    font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--accent-fg); margin-bottom: .22rem;
+  }
+  .thesis-item p { font-size: .85rem; color: var(--fg-secondary); line-height: 1.6; margin: 0; }
+
+  .stat-label { font-size: .74rem; font-weight: 500; color: var(--fg-muted); margin-bottom: .35rem; }
+  .stat-row { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+  .stat-value { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; color: var(--fg); }
+  .stat-note { font-size: .74rem; color: var(--fg-muted); margin-top: .4rem; line-height: 1.45; }
+  .meter-track { height: 5px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; margin-top: .6rem; }
+  .meter-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .meter-fill.emerald { background: var(--emerald); }
+  .meter-fill.amber { background: var(--amber); }
+  .meter-fill.sky { background: var(--sky); }
+
+  /* ===== Section Headings ===== */
+  .sec-block { margin-top: 2.75rem; }
+  .sec-header {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    padding-bottom: .6rem; margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .sec-title-wrap { display: flex; align-items: baseline; gap: .55rem; }
+  .sec-num { font-size: .78rem; font-weight: 700; color: var(--accent-fg); }
+  .sec-header h2 { font-size: 1.18rem; font-weight: 700; letter-spacing: -.015em; color: var(--fg); }
+  .sec-sub { font-size: .76rem; color: var(--fg-muted); }
+
+  h3 { font-size: .96rem; font-weight: 600; color: var(--fg); margin: 1.35rem 0 .6rem; }
+  p { margin-bottom: .85rem; color: var(--fg-secondary); }
+
+  /* ===== Semantic Pills ===== */
+  .pill {
+    display: inline-flex; align-items: center; gap: .28rem;
+    padding: .14rem .55rem; border-radius: 999px;
+    font-size: .71rem; font-weight: 600; line-height: 1.4; white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .pill-accent  { background: var(--accent-bg); color: var(--accent-fg); border-color: var(--accent-border); }
+  .pill-emerald { background: var(--emerald-bg); color: var(--emerald-fg); border-color: var(--emerald-border); }
+  .pill-amber   { background: var(--amber-bg); color: var(--amber-fg); border-color: var(--amber-border); }
+  .pill-rose    { background: var(--rose-bg); color: var(--rose-fg); border-color: var(--rose-border); }
+  .pill-sky     { background: var(--sky-bg); color: var(--sky-fg); border-color: var(--sky-border); }
+  .pill-neutral { background: var(--surface-subtle); color: var(--fg-secondary); border-color: var(--border); }
+
+  /* ===== Fact / Hypothesis / Watch Banners ===== */
+  .banner {
+    display: flex; gap: .85rem; align-items: flex-start;
+    padding: .9rem 1.1rem; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface);
+    margin: 1rem 0; font-size: .87rem;
+  }
+  .banner.is-fact  { background: var(--sky-bg); border-color: var(--sky-border); }
+  .banner.is-hypo  { background: var(--amber-bg); border-color: var(--amber-border); }
+  .banner.is-pitch { background: var(--emerald-bg); border-color: var(--emerald-border); }
+  .banner.is-risk  { background: var(--rose-bg); border-color: var(--rose-border); }
+  .banner-tag {
+    font-size: .67rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: .16rem .48rem; border-radius: 4px; flex-shrink: 0; margin-top: .1rem;
+    background: var(--surface); border: 1px solid var(--border); color: var(--fg);
+  }
+  .banner-body { flex: 1; min-width: 0; }
+  .banner-body strong { display: block; color: var(--fg); margin-bottom: .16rem; font-size: .89rem; }
+  .banner-body p { margin: 0; color: var(--fg-secondary); line-height: 1.65; }
+
+  /* ===== Visual Charts (Pure CSS & Inline SVG) ===== */
+  .chart-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: .9rem; margin: 1rem 0;
+  }
+  .stack-bar {
+    display: flex; height: 11px; width: 100%; border-radius: 999px;
+    overflow: hidden; background: var(--surface-subtle); gap: 2px; margin-top: .45rem;
+  }
+  .stack-seg { height: 100%; }
+  .stack-legend {
+    display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: .55rem;
+    font-size: .76rem; color: var(--fg-secondary);
+  }
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .35rem; }
+
+  .svg-chart-box { width: 100%; overflow-x: auto; padding: .4rem 0 .15rem; }
+  .svg-chart-box svg { width: 100%; height: auto; min-width: 560px; display: block; }
+
+  .bar-compare { display: flex; flex-direction: column; gap: .65rem; margin-top: .5rem; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 86px; align-items: center; gap: .75rem; font-size: .81rem; }
+  .bar-track { height: 9px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .bar-val { text-align: right; font-weight: 600; color: var(--fg); }
+
+  .diagram-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.15rem 1.25rem; margin: 1rem 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .diagram-caption {
+    font-size: .75rem; font-weight: 600; color: var(--fg-muted);
+    margin-bottom: .65rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
+  }
+  .viz-split { display: grid; grid-template-columns: 1fr 1fr; gap: .95rem; margin: 1rem 0; align-items: stretch; }
+  .donut-wrap { display: flex; align-items: center; gap: 1rem; margin-top: .45rem; }
+  .donut-svg { width: 104px; height: 104px; flex-shrink: 0; }
+
+  /* ===== Split Compare & 2x2 Matrix (SWOT) ===== */
+  .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .95rem; margin: 1rem 0; }
+  .split-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.05rem 1.2rem;
+  }
+  .split-head {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    margin-bottom: .6rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border);
+  }
+  .split-head h4 { font-size: .9rem; font-weight: 700; color: var(--fg); }
+
+  /* ===== Value Chain Flow Canvas ===== */
+  .flow-canvas {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.15rem; overflow-x: auto; margin: 1rem 0;
+  }
+  .flow-track { display: flex; align-items: stretch; gap: .55rem; min-width: 660px; }
+  .flow-node {
+    flex: 1; min-width: 145px; padding: .8rem .9rem;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .flow-node.is-core    { background: var(--accent-bg); border-color: var(--accent-border); }
+  .flow-node.is-revenue { background: var(--emerald-bg); border-color: var(--emerald-border); }
+  .flow-node.is-invest  { background: var(--amber-bg); border-color: var(--amber-border); }
+  .flow-step { font-size: .67rem; font-weight: 700; color: var(--fg-muted); text-transform: uppercase; margin-bottom: .22rem; }
+  .flow-title { font-size: .85rem; font-weight: 700; color: var(--fg); margin-bottom: .22rem; }
+  .flow-desc { font-size: .75rem; color: var(--fg-secondary); line-height: 1.5; }
+  .flow-arrow { display: flex; align-items: center; justify-content: center; color: var(--fg-muted); font-size: 1rem; flex-shrink: 0; }
+
+  /* ===== Segmented Tabs ===== */
+  .tab-group { margin: 1rem 0; }
+  .tab-bar {
+    display: inline-flex; flex-wrap: wrap; gap: .25rem;
+    padding: .24rem; border-radius: 8px;
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    margin-bottom: .85rem;
+  }
+  .tab-btn {
+    padding: .34rem .78rem; border-radius: 6px; border: none;
+    background: transparent; color: var(--fg-muted);
+    font-size: .79rem; font-weight: 600; cursor: pointer; transition: all .14s ease;
+  }
+  .tab-btn:hover { color: var(--fg); }
+  .tab-btn[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow-sm); }
+  .tab-panel { display: none; }
+  .tab-panel.is-active { display: block; }
+  .print-tab-title { display: none; font-size: .82rem; font-weight: 700; color: var(--accent-fg); margin: .7rem 0 .35rem; }
+
+  /* ===== Tables ===== */
+  .table-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; overflow-x: auto; margin: 1rem 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  thead th {
+    background: var(--surface-subtle); color: var(--fg-muted);
+    font-size: .73rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    padding: .68rem .95rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  tbody td { padding: .72rem .95rem; border-bottom: 1px solid var(--border); color: var(--fg-secondary); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface-subtle); }
+  tbody td strong { color: var(--fg); }
+  table.kv th {
+    width: 24%; background: var(--surface-subtle); color: var(--fg-secondary);
+    font-weight: 600; padding: .68rem .95rem; text-align: left;
+    border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  table.kv tr:last-child th { border-bottom: none; }
+
+  /* ===== Lists, Feed & Takeaways ===== */
+  ul.clean-list { list-style: none; padding: 0; margin: .25rem 0; }
+  ul.clean-list li {
+    position: relative; padding-left: 1.1rem; margin-bottom: .36rem;
+    font-size: .85rem; color: var(--fg-secondary); line-height: 1.65;
+  }
+  ul.clean-list li::before {
+    content: ""; position: absolute; left: .15rem; top: .62em;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  }
+  ul.clean-list.is-ok li::before { background: var(--emerald); }
+  ul.clean-list.is-rose li::before { background: var(--rose); }
+  ul.clean-list.is-amber li::before { background: var(--amber); }
+
+  .feed {
+    display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; margin: 1rem 0;
+  }
+  .feed-item {
+    display: grid; grid-template-columns: 112px 1fr; gap: 1rem;
+    padding: .88rem 1.1rem; border-bottom: 1px solid var(--border);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-date { font-size: .77rem; font-weight: 600; color: var(--accent-fg); padding-top: .12rem; }
+  .feed-title { font-size: .89rem; font-weight: 700; color: var(--fg); margin-bottom: .18rem; }
+  .feed-desc { font-size: .82rem; color: var(--fg-secondary); margin: 0; line-height: 1.6; }
+
+  .takeaways {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: .95rem; margin: 1rem 0;
+  }
+  .tk-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.05rem 1.15rem;
+  }
+  .tk-num { font-size: .71rem; font-weight: 700; color: var(--accent-fg); margin-bottom: .25rem; }
+  .tk-card h4 { font-size: .91rem; font-weight: 700; color: var(--fg); margin-bottom: .28rem; }
+  .tk-card p { font-size: .81rem; color: var(--fg-secondary); margin: 0; line-height: 1.6; }
+
+  /* ===== Accordions (<details class="fold">) ===== */
+  details.fold {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; margin: .75rem 0; overflow: hidden;
+  }
+  details.fold summary {
+    list-style: none; cursor: pointer; padding: .82rem 1.1rem;
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    font-size: .86rem; font-weight: 600; color: var(--fg);
+    user-select: none; transition: background-color .14s ease;
+  }
+  details.fold summary::-webkit-details-marker { display: none; }
+  details.fold summary:hover { background: var(--surface-subtle); }
+  .fold-chevron { width: 16px; height: 16px; color: var(--fg-muted); flex-shrink: 0; transition: transform .2s ease; }
+  details.fold[open] .fold-chevron { transform: rotate(180deg); }
+  .fold-content { padding: .9rem 1.1rem 1.05rem; border-top: 1px solid var(--border); font-size: .83rem; color: var(--fg-secondary); }
+  .source-list { padding-left: 1.25rem; margin: 0; }
+  .source-list li { margin-bottom: .45rem; line-height: 1.6; }
+
+  /* ===== Responsive (< 768px) & Print ===== */
+  @media (max-width: 767px) {
+    .app-shell, html[data-sidebar="collapsed"] .app-shell { grid-template-columns: minmax(0, 1fr); }
+    .mobile-bar { display: flex; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; height: 100vh;
+      transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+    }
+    html[data-mobile-nav="open"] .sidebar { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    html[data-mobile-nav="open"] .sb-backdrop { display: block; }
+    .content-wrap { padding: 1.5rem 1.1rem 4rem; }
+    section[id], h3[id] { scroll-margin-top: 4rem; }
+  }
+  @media (max-width: 720px) {
+    .span-6, .span-4, .span-3 { grid-column: span 12; }
+    .split-2, .viz-split { grid-template-columns: 1fr; }
+    .feed-item { grid-template-columns: 1fr; gap: .2rem; }
+    .bar-row { grid-template-columns: 118px 1fr 76px; }
+  }
+  @media print {
+    :root, html[data-theme="dark"] {
+      --canvas: #ffffff; --surface: #ffffff; --surface-subtle: #f8fafc;
+      --fg: #0f172a; --fg-secondary: #334155; --fg-muted: #64748b; --border: #cbd5e1;
+    }
+    body { background: #fff !important; font-size: 10.5pt; }
+    .sidebar, .reopen-btn, .mobile-bar, .sb-backdrop { display: none !important; }
+    .app-shell { display: block !important; }
+    .content-wrap { max-width: 100% !important; padding: 0 !important; }
+    .card, .split-card, .table-card, .flow-canvas, .feed, .tk-card, details.fold, .banner {
+      box-shadow: none !important; break-inside: avoid;
+    }
+    .tab-bar { display: none !important; }
+    .tab-panel { display: block !important; margin-bottom: 1rem; }
+    .print-tab-title { display: block !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Mobile Header (< 768px) -->
+<header class="mobile-bar">
+  <button type="button" class="sb-collapse-btn" id="mobile-open-btn" aria-label="目次を開く">
+    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <span class="mobile-bar-title">{{COMPANY_NAME}}</span>
+  <button type="button" class="sb-collapse-btn" id="mobile-theme-btn" aria-label="テーマ切替">
+    <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</header>
+<div class="sb-backdrop" id="sb-backdrop"></div>
+
+<!-- Desktop Re-open Floating Button -->
+<button type="button" class="reopen-btn" id="reopen-btn" aria-label="サイドバーを表示">
+  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+  <span>目次を表示</span>
+</button>
+
+<div class="app-shell">
+  <!-- Persistent Left Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="レポート目次">
+    <div class="sb-header">
+      <div class="sb-top-row">
+        <span class="doc-badge">Company Brief</span>
+        <button type="button" class="sb-collapse-btn" id="collapse-btn" title="サイドバーを閉じる ([ キー)" aria-label="サイドバーを閉じる">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 15 12 12 15 9"/></svg>
+        </button>
+      </div>
+      <div class="sb-doc-title">{{COMPANY_NAME}}</div>
+    </div>
+
+    <div class="sb-progress">
+      <div class="sb-progress-track"><div class="sb-progress-fill" id="read-bar"></div></div>
+      <span class="sb-progress-pct mono" id="read-pct">0%</span>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-group-label">Overview</div>
+      <ul class="sb-list">
+        <li><a href="#sec-summary" class="sb-link is-active"><span class="sb-num mono">00</span>サマリー・主要KPI</a></li>
+      </ul>
+
+      <div class="sb-group-label">Core Analysis</div>
+      <ul class="sb-list">
+        <li>
+          <a href="#sec-business" class="sb-link"><span class="sb-num mono">01</span>事業構造とモデル</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-revenue-mix" class="sb-sublink">売上・収益構成比</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-financials" class="sb-link"><span class="sb-num mono">02</span>業績推移・ドライバー</a></li>
+        <li><a href="#sec-competition" class="sb-link"><span class="sb-num mono">03</span>競合比較・SWOT</a></li>
+        <li><a href="#sec-moves" class="sb-link"><span class="sb-num mono">04</span>注目動向タイムライン</a></li>
+      </ul>
+
+      <div class="sb-group-label">Action &amp; Sources</div>
+      <ul class="sb-list">
+        <li><a href="#sec-insights" class="sb-link"><span class="sb-num mono">05</span>{{PURPOSE_NAV_SHORT}}</a></li>
+        <li><a href="#sec-sources" class="sb-link"><span class="sb-num mono">06</span>要点まとめ・出典</a></li>
+      </ul>
+    </nav>
+
+    <div class="sb-footer">
+      <button type="button" class="util-btn" id="fold-btn">
+        <span>詳細をすべて展開</span>
+      </button>
+      <div class="sb-util-row">
+        <button type="button" class="util-btn" id="theme-btn" aria-label="テーマ切替">
+          <svg id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="theme-label">Dark</span>
+        </button>
+        <button type="button" class="util-btn" id="print-btn" aria-label="PDF保存・印刷">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>PDF / 印刷</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-pane">
+    <main class="content-wrap">
+
+      <!-- 00 Summary -->
+      <section id="sec-summary">
+        <div class="hero">
+          <div class="hero-meta">
+            <span class="pill pill-accent">{{RESEARCH_LENS_LABEL}}</span>
+            <span class="mono">Research Date: {{RESEARCH_DATE}}</span>
+            <span>Sector: {{INDUSTRY_CATEGORY}}</span>
+            <span class="mono">{{LISTING_STATUS}}</span>
+          </div>
+          <h1>{{COMPANY_NAME}}</h1>
+          <p class="hero-lede">{{COMPANY_ONE_LINE_PITCH}}</p>
+          <div class="tag-row">
+            <span class="pill pill-neutral">{{TAG_1}}</span>
+            <span class="pill pill-neutral">{{TAG_2}}</span>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <div class="card span-12">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+              <span class="mono" style="font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-muted);">Executive Thesis</span>
+              <span class="pill pill-sky">Fact-Based Briefing</span>
+            </div>
+            <div class="thesis-list">
+              <div class="thesis-item">
+                <div class="thesis-label">Revenue Engine / 何で稼ぐか</div>
+                <p>{{REVENUE_MODEL_SUMMARY}}</p>
+              </div>
+              <div class="thesis-item">
+                <div class="thesis-label">Strategic Focus / 注力方向性</div>
+                <p>{{STRATEGIC_FOCUS_SUMMARY}}</p>
+              </div>
+              <div class="thesis-item">
+                <div class="thesis-label">Implication / 本調査の示唆</div>
+                <p>{{KEY_IMPLICATION_SUMMARY}}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card span-3">
+            <div class="stat-label">売上高（{{FISCAL_PERIOD}}）</div>
+            <div class="stat-row">
+              <span class="stat-value mono">{{REVENUE_VALUE}}</span>
+              <span class="pill pill-emerald">{{REVENUE_YOY}}</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" style="width: 82%"></div></div>
+            <div class="stat-note">{{REVENUE_NOTE}}</div>
+          </div>
+
+          <div class="card span-3">
+            <div class="stat-label">営業利益・利益率</div>
+            <div class="stat-row">
+              <span class="stat-value mono">{{PROFIT_VALUE}}</span>
+              <span class="pill pill-emerald">{{PROFIT_BADGE}}</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill emerald" style="width: 68%"></div></div>
+            <div class="stat-note">{{PROFIT_NOTE}}</div>
+          </div>
+
+          <div class="card span-3">
+            <div class="stat-label">従業員規模</div>
+            <div class="stat-row">
+              <span class="stat-value mono">{{EMPLOYEES_VALUE}}</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill sky" style="width: 55%"></div></div>
+            <div class="stat-note">{{EMPLOYEES_NOTE}}</div>
+          </div>
+
+          <div class="card span-3">
+            <div class="stat-label">財務基盤 / 市場ステージ</div>
+            <div class="stat-row">
+              <span class="stat-value mono">{{EQUITY_OR_STAGE_VALUE}}</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill amber" style="width: 78%"></div></div>
+            <div class="stat-note">{{FOUNDED_INFO}}</div>
+          </div>
+        </div>
+
+        <details class="fold">
+          <summary>
+            <span>会社基本データ・グループ体制を表示（正式社名・代表者・所在地・資本構成・公式URL）</span>
+            <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="fold-content">
+            <div class="table-card" style="margin:0;">
+              <table class="kv">
+                <tbody>
+                  <tr><th>正式社名</th><td>{{COMPANY_LEGAL_NAME}}</td></tr>
+                  <tr><th>創業・設立 / 代表者</th><td>{{FOUNDED_AND_CEO}}</td></tr>
+                  <tr><th>本社所在地 / 拠点</th><td>{{HEADQUARTERS}}</td></tr>
+                  <tr><th>上場区分 / 資本金</th><td>{{CAPITAL_AND_LISTING}}</td></tr>
+                  <tr><th>企業理念・ミッション</th><td>{{COMPANY_MISSION}}</td></tr>
+                  <tr><th>公式サイト / IR</th><td>{{OFFICIAL_URLS}}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 01 Business Model -->
+      <section class="sec-block" id="sec-business">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">01</span>
+            <h2>事業構造とビジネスモデル</h2>
+          </div>
+          <span class="sec-sub">商流キャンバスと収益構成比</span>
+        </div>
+        <p>{{BUSINESS_MODEL_TEXT}}</p>
+
+        <div class="flow-canvas">
+          <div class="flow-track">
+            <div class="flow-node">
+              <div class="flow-step mono">01 · Touchpoint</div>
+              <div class="flow-title">{{VALUE_CHAIN_1}}</div>
+              <div class="flow-desc">{{VALUE_CHAIN_1_SUB}}</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node is-core">
+              <div class="flow-step mono">02 · Core Platform</div>
+              <div class="flow-title">{{VALUE_CHAIN_2}}</div>
+              <div class="flow-desc">{{VALUE_CHAIN_2_SUB}}</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node is-revenue">
+              <div class="flow-step mono">03 · Monetization</div>
+              <div class="flow-title">{{VALUE_CHAIN_3}}</div>
+              <div class="flow-desc">{{VALUE_CHAIN_3_SUB}}</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 id="sub-revenue-mix">売上・収益構成比</h3>
+        <div class="chart-grid">
+          <div class="card">
+            <div class="stat-label">事業セグメント構成比</div>
+            <div class="stack-bar">
+              <div class="stack-seg" style="width:{{SEG_1_PCT}}%;background:var(--accent);"></div>
+              <div class="stack-seg" style="width:{{SEG_2_PCT}}%;background:var(--emerald);"></div>
+            </div>
+            <div class="stack-legend">
+              <span><i class="legend-dot" style="background:var(--accent);"></i>{{SEG_1_NAME}} ({{SEG_1_PCT}}%)</span>
+              <span><i class="legend-dot" style="background:var(--emerald);"></i>{{SEG_2_NAME}} ({{SEG_2_PCT}}%)</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="stat-label">{{MIX_2_TITLE}}</div>
+            <div class="stack-bar">
+              <div class="stack-seg" style="width:{{MIX_2_A_PCT}}%;background:var(--sky);"></div>
+              <div class="stack-seg" style="width:{{MIX_2_B_PCT}}%;background:var(--border-strong);"></div>
+            </div>
+            <div class="stack-legend">
+              <span><i class="legend-dot" style="background:var(--sky);"></i>{{MIX_2_A_LABEL}} ({{MIX_2_A_PCT}}%)</span>
+              <span><i class="legend-dot" style="background:var(--border-strong);"></i>{{MIX_2_B_LABEL}} ({{MIX_2_B_PCT}}%)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>事業 / セグメント</th><th>対象顧客・提供価値</th><th>マネタイズ構造</th><th>売上・位置づけ</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>{{SEG_1_NAME}}</strong></td>
+                <td>{{SEG_1_TARGET}}</td>
+                <td>{{SEG_1_MODEL}}</td>
+                <td><span class="pill pill-accent">{{SEG_1_SHARE}}</span></td>
+              </tr>
+              <tr>
+                <td><strong>{{SEG_2_NAME}}</strong></td>
+                <td>{{SEG_2_TARGET}}</td>
+                <td>{{SEG_2_MODEL}}</td>
+                <td><span class="pill pill-emerald">{{SEG_2_SHARE}}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 02 Financials -->
+      <section class="sec-block" id="sec-financials">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">02</span>
+            <h2>業績推移と成長ドライバー</h2>
+          </div>
+          <span class="sec-sub">公開決算ファクト（グラフ／数値表切替）</span>
+        </div>
+
+        <div class="banner is-fact">
+          <span class="banner-tag mono">Fact</span>
+          <div class="banner-body">
+            <strong>決算ハイライト（公開一次情報）</strong>
+            <p>{{FINANCIAL_FACT_SUMMARY}}</p>
+          </div>
+        </div>
+
+        <div class="tab-group" data-tabs>
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="fin-chart">ビジュアル推移チャート</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="fin-table">決算詳細テーブル</button>
+          </div>
+
+          <div class="tab-panel is-active" id="fin-chart" role="tabpanel">
+            <div class="print-tab-title">業績ビジュアル推移</div>
+            <div class="card">
+              <div class="stat-label">売上高・営業利益の推移（インラインSVGチャート）</div>
+              <div class="svg-chart-box">
+                {{INLINE_SVG_FINANCIAL_CHART}}
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="fin-table" role="tabpanel">
+            <div class="print-tab-title">決算詳細テーブル</div>
+            <div class="table-card">
+              <table>
+                <thead>
+                  <tr><th>期間</th><th>売上高</th><th>営業利益（利益率）</th><th>増減要因・ドライバー</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">{{FY_PREV}}</td>
+                    <td class="mono">{{FY_PREV_REV}}</td>
+                    <td class="mono">{{FY_PREV_OP}}</td>
+                    <td>{{FY_PREV_NOTE}}</td>
+                  </tr>
+                  <tr>
+                    <td class="mono"><strong>{{FY_CURR}}</strong></td>
+                    <td class="mono"><strong>{{FY_CURR_REV}}</strong></td>
+                    <td class="mono"><strong>{{FY_CURR_OP}}</strong></td>
+                    <td>{{FY_CURR_NOTE}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 Competition & SWOT -->
+      <section class="sec-block" id="sec-competition">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">03</span>
+            <h2>競合ポジショニングとSWOT分析</h2>
+          </div>
+          <span class="sec-sub">2軸ポジショニングマップ ＆ 5軸レーダー比較</span>
+        </div>
+
+        <div class="viz-split">
+          <div class="card">
+            <div class="stat-label">市場ポジショニング・バブルマップ（SVG）</div>
+            <div class="svg-chart-box" style="min-width:0;">
+              {{INLINE_SVG_POSITIONING_MAP}}
+            </div>
+          </div>
+          <div class="card">
+            <div class="stat-label">競合5軸ケイパビリティ比較（SVGレーダー）</div>
+            <div class="svg-chart-box" style="min-width:0;">
+              {{INLINE_SVG_RADAR_CHART}}
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-group" data-tabs>
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="comp-matrix">主要競合比較</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="comp-swot">SWOT 4象限</button>
+          </div>
+
+          <div class="tab-panel is-active" id="comp-matrix" role="tabpanel">
+            <div class="print-tab-title">主要競合比較</div>
+            <div class="table-card">
+              <table>
+                <thead>
+                  <tr><th>比較軸</th><th>{{COMPANY_NAME}}</th><th>{{COMPETITOR_1}}</th><th>{{COMPETITOR_2}}</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>競争軸・強み</strong></td><td>{{COMP_POS_SELF}}</td><td>{{COMP_POS_1}}</td><td>{{COMP_POS_2}}</td></tr>
+                  <tr><td><strong>主要顧客・価格帯</strong></td><td>{{COMP_SEG_SELF}}</td><td>{{COMP_SEG_1}}</td><td>{{COMP_SEG_2}}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="comp-swot" role="tabpanel">
+            <div class="print-tab-title">SWOT 4象限分析</div>
+            <div class="split-2">
+              <div class="split-card">
+                <div class="split-head"><h4>Strengths / 強み</h4><span class="pill pill-emerald">内部・強み</span></div>
+                <ul class="clean-list is-ok"><li>{{SWOT_S1}}</li></ul>
+              </div>
+              <div class="split-card">
+                <div class="split-head"><h4>Weaknesses / 弱み・課題</h4><span class="pill pill-amber">内部・課題</span></div>
+                <ul class="clean-list is-amber"><li>{{SWOT_W1}}</li></ul>
+              </div>
+              <div class="split-card">
+                <div class="split-head"><h4>Opportunities / 機会</h4><span class="pill pill-sky">外部・追い風</span></div>
+                <ul class="clean-list"><li>{{SWOT_O1}}</li></ul>
+              </div>
+              <div class="split-card">
+                <div class="split-head"><h4>Threats / 脅威・リスク</h4><span class="pill pill-rose">外部・リスク</span></div>
+                <ul class="clean-list is-rose"><li>{{SWOT_T1}}</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 Strategic Timeline -->
+      <section class="sec-block" id="sec-moves">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">04</span>
+            <h2>注目動向・戦略タイムライン</h2>
+          </div>
+          <span class="sec-sub">過去12〜24か月の重要アクション</span>
+        </div>
+
+        <div class="feed">
+          <div class="feed-item">
+            <div class="feed-date mono">{{NEWS_1_DATE}}</div>
+            <div>
+              <div class="feed-title">{{NEWS_1_TITLE}}</div>
+              <p class="feed-desc">{{NEWS_1_DESC}}</p>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-date mono">{{NEWS_2_DATE}}</div>
+            <div>
+              <div class="feed-title">{{NEWS_2_TITLE}}</div>
+              <p class="feed-desc">{{NEWS_2_DESC}}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 Purpose-Specific Hypotheses -->
+      <section class="sec-block" id="sec-insights">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">05</span>
+            <h2>{{PURPOSE_SECTION_TITLE}}</h2>
+          </div>
+          <span class="sec-sub">公開事実から導いた考察・仮説</span>
+        </div>
+
+        <div class="banner is-hypo">
+          <span class="banner-tag mono">Hypothesis</span>
+          <div class="banner-body">
+            <strong>事実（Fact）と仮説（Hypothesis）の分離</strong>
+            <p>{{PURPOSE_HYPOTHESIS_SUMMARY}}</p>
+          </div>
+        </div>
+
+        {{PURPOSE_SPECIFIC_CONTENT}}
+      </section>
+
+      <!-- 06 Takeaways & Sources -->
+      <section class="sec-block" id="sec-sources">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">06</span>
+            <h2>要点まとめ・出典レジストリ</h2>
+          </div>
+          <span class="sec-sub">意思決定ポイントと一次情報トレース</span>
+        </div>
+
+        <div class="takeaways">
+          <div class="tk-card">
+            <div class="tk-num mono">TAKEAWAY 01</div>
+            <h4>{{TAKEAWAY_1_TITLE}}</h4>
+            <p>{{TAKEAWAY_1_DESC}}</p>
+          </div>
+          <div class="tk-card">
+            <div class="tk-num mono">TAKEAWAY 02</div>
+            <h4>{{TAKEAWAY_2_TITLE}}</h4>
+            <p>{{TAKEAWAY_2_DESC}}</p>
+          </div>
+        </div>
+
+        <details class="fold">
+          <summary>
+            <span>出典・参照ソース一覧（調査日: {{RESEARCH_DATE}}）を表示</span>
+            <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="fold-content">
+            <ol class="source-list">
+              <li>{{SOURCE_1}}</li>
+              <li>{{SOURCE_2}}</li>
+            </ol>
+          </div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+
+  // Reading progress indicator
+  const readBar = document.getElementById('read-bar');
+  const readPct = document.getElementById('read-pct');
+  const onScroll = () => {
+    const max = root.scrollHeight - root.clientHeight;
+    const pct = max > 0 ? Math.min(100, Math.round((root.scrollTop / max) * 100)) : 0;
+    readBar.style.width = pct + '%';
+    readPct.textContent = pct + '%';
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Desktop sidebar collapse / reopen + Mobile drawer
+  const collapseBtn = document.getElementById('collapse-btn');
+  const reopenBtn = document.getElementById('reopen-btn');
+  const mobileOpenBtn = document.getElementById('mobile-open-btn');
+  const backdrop = document.getElementById('sb-backdrop');
+  const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+
+  collapseBtn.addEventListener('click', () => {
+    if (isMobile()) {
+      root.removeAttribute('data-mobile-nav');
+    } else {
+      root.setAttribute('data-sidebar', 'collapsed');
+    }
+  });
+  reopenBtn.addEventListener('click', () => root.setAttribute('data-sidebar', 'open'));
+  mobileOpenBtn.addEventListener('click', () => root.setAttribute('data-mobile-nav', 'open'));
+  backdrop.addEventListener('click', () => root.removeAttribute('data-mobile-nav'));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '[' && !e.metaKey && !e.ctrlKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+      if (!isMobile()) {
+        root.setAttribute('data-sidebar', root.getAttribute('data-sidebar') === 'collapsed' ? 'open' : 'collapsed');
+      }
+    }
+    if (e.key === 'Escape') root.removeAttribute('data-mobile-nav');
+  });
+
+  document.querySelectorAll('.sidebar a[href^="#"]').forEach((a) => {
+    a.addEventListener('click', () => { if (isMobile()) root.removeAttribute('data-mobile-nav'); });
+  });
+
+  // Scroll-spy for left sidebar H2 links
+  const sbLinks = document.querySelectorAll('.sb-link');
+  const sections = document.querySelectorAll('main section[id]');
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = '#' + entry.target.id;
+        sbLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-15% 0px -72% 0px' });
+  sections.forEach((s) => spy.observe(s));
+
+  // Segmented tabs
+  document.querySelectorAll('[data-tabs]').forEach((group) => {
+    const btns = group.querySelectorAll('.tab-btn');
+    const panels = group.querySelectorAll('.tab-panel');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab-target');
+        btns.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        panels.forEach((p) => p.classList.toggle('is-active', p.id === target));
+      });
+    });
+  });
+
+  // Expand / collapse all accordions
+  const foldBtn = document.getElementById('fold-btn');
+  let allExpanded = false;
+  foldBtn.addEventListener('click', () => {
+    allExpanded = !allExpanded;
+    document.querySelectorAll('details.fold').forEach((d) => { d.open = allExpanded; });
+    foldBtn.querySelector('span').textContent = allExpanded ? '詳細をすべて折りたたむ' : '詳細をすべて展開';
+  });
+
+  // Light / Dark theme toggle
+  const themeBtn = document.getElementById('theme-btn');
+  const mobileThemeBtn = document.getElementById('mobile-theme-btn');
+  const themeIcon = document.getElementById('theme-icon');
+  const themeLabel = document.getElementById('theme-label');
+  const sunSvg = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  const moonSvg = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  const applyTheme = (t) => {
+    root.setAttribute('data-theme', t);
+    themeIcon.innerHTML = t === 'dark' ? sunSvg : moonSvg;
+    themeLabel.textContent = t === 'dark' ? 'Light' : 'Dark';
+  };
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    applyTheme('dark');
+  }
+  const toggleTheme = () => applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  themeBtn.addEventListener('click', toggleTheme);
+  mobileThemeBtn.addEventListener('click', toggleTheme);
+
+  // Print / Save PDF (auto-expand accordions)
+  const printBtn = document.getElementById('print-btn');
+  let savedFolds = [];
+  const beforePrint = () => {
+    const folds = Array.from(document.querySelectorAll('details.fold'));
+    savedFolds = folds.map((d) => d.open);
+    folds.forEach((d) => { d.open = true; });
+  };
+  const afterPrint = () => {
+    const folds = Array.from(document.querySelectorAll('details.fold'));
+    folds.forEach((d, i) => { if (savedFolds[i] !== undefined) d.open = savedFolds[i]; });
+  };
+  window.addEventListener('beforeprint', beforePrint);
+  window.addEventListener('afterprint', afterPrint);
+  printBtn.addEventListener('click', () => { beforePrint(); window.print(); });
+</script>
+</body>
+</html>
