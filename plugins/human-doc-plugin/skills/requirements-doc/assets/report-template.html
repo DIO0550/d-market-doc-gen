@@ -456,6 +456,55 @@
   ul.clean-list.is-rose li::before { background: var(--rose); }
   ul.clean-list.is-amber li::before { background: var(--amber); }
 
+  /* ===== Fact vs AI-Inference Provenance System ===== */
+  .prov-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem;
+    padding: .75rem 1rem; margin-bottom: 1.4rem; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  }
+  .prov-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .85rem; font-size: .77rem; color: var(--fg-secondary); }
+  .prov {
+    display: inline-flex; align-items: center; gap: .25rem;
+    padding: .12rem .48rem; border-radius: 5px;
+    font-size: .69rem; font-weight: 700; line-height: 1.35; white-space: nowrap; vertical-align: middle;
+  }
+  .prov.is-fact { background: var(--emerald-bg); color: var(--emerald-fg); border: 1px solid var(--emerald-border); }
+  .prov.is-ai   { background: var(--amber-bg); color: var(--amber-fg); border: 1.5px dashed var(--amber); }
+  .prov.is-open { background: var(--rose-bg); color: var(--rose-fg); border: 1px solid var(--rose-border); }
+
+  .card[data-prov="ai"], .diagram-card[data-prov="ai"], .split-card[data-prov="ai"],
+  .guardrail-card[data-prov="ai"], .thesis-item[data-prov="ai"], .impact-item[data-prov="ai"] {
+    border: 1.5px dashed var(--amber);
+  }
+  tr[data-prov="ai"] td { background: var(--amber-bg); }
+  tr[data-prov="ai"] td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+  li[data-prov="ai"] {
+    background: var(--amber-bg); border-left: 3px solid var(--amber);
+    padding: .25rem .55rem .25rem 1.1rem; border-radius: 0 6px 6px 0;
+  }
+  span.ai-inline[data-prov="ai"] {
+    background: var(--amber-bg); color: var(--fg);
+    border-bottom: 1.5px dashed var(--amber); padding: .04rem .3rem; border-radius: 4px;
+  }
+
+  .spot-btn {
+    display: inline-flex; align-items: center; gap: .38rem;
+    padding: .38rem .78rem; border-radius: 7px;
+    border: 1.5px dashed var(--amber); background: var(--amber-bg); color: var(--amber-fg);
+    font-size: .76rem; font-weight: 700; cursor: pointer; transition: all .15s ease; white-space: nowrap;
+  }
+  .spot-btn:hover { filter: brightness(0.97); }
+  .spot-btn[aria-pressed="true"], .util-btn.is-spot-on {
+    background: var(--amber) !important; color: #ffffff !important; border-style: solid !important; border-color: var(--amber) !important;
+  }
+  html[data-spot-ai="on"] [data-prov="fact"] {
+    opacity: 0.28; filter: grayscale(35%); transition: opacity .18s ease, filter .18s ease;
+  }
+  html[data-spot-ai="on"] [data-prov="ai"] {
+    opacity: 1 !important; filter: none !important; box-shadow: 0 0 0 2px var(--amber);
+  }
+  html[data-spot-ai="on"] tr[data-prov="ai"] { box-shadow: none; outline: 2px solid var(--amber); outline-offset: -2px; }
+
   /* ===== Accordions (<details class="fold">) ===== */
   details.fold {
     background: var(--surface); border: 1px solid var(--border);
@@ -500,10 +549,11 @@
       --fg: #0f172a; --fg-secondary: #334155; --fg-muted: #64748b; --border: #cbd5e1;
     }
     body { background: #fff !important; font-size: 10.5pt; }
-    .sidebar, .reopen-btn, .mobile-bar, .sb-backdrop { display: none !important; }
+    .sidebar, .reopen-btn, .mobile-bar, .sb-backdrop, .spot-btn { display: none !important; }
+    html[data-spot-ai="on"] [data-prov="fact"] { opacity: 1 !important; filter: none !important; }
     .app-shell { display: block !important; }
     .content-wrap { max-width: 100% !important; padding: 0 !important; }
-    .card, .split-card, .table-card, .diagram-card, .guardrail-card, details.fold, .banner {
+    .card, .split-card, .table-card, .diagram-card, .guardrail-card, details.fold, .banner, .prov-bar {
       box-shadow: none !important; break-inside: avoid;
     }
     .tab-bar { display: none !important; }
@@ -598,16 +648,19 @@
       <div class="sb-group-label">Alignment</div>
       <ul class="sb-list">
         <li>
-          <a href="#sec-roadmap" class="sb-link"><span class="sb-num mono">06</span>計画・仮定・未決事項</a>
+          <a href="#sec-roadmap" class="sb-link"><span class="sb-num mono">06</span>計画・AI推測・未決事項</a>
           <ul class="sb-sublist">
             <li><a href="#sub-gantt" class="sb-sublink">フェーズ進行ガントバー</a></li>
-            <li><a href="#sub-open-questions" class="sb-sublink">合意進捗・未決論点</a></li>
+            <li><a href="#sub-open-questions" class="sb-sublink">AI推測一覧・未決論点</a></li>
           </ul>
         </li>
       </ul>
     </nav>
 
     <div class="sb-footer">
+      <button type="button" class="util-btn" id="sb-ai-btn" aria-pressed="false">
+        <span class="spot-label">🤖 AI推測のみ強調表示</span>
+      </button>
       <button type="button" class="util-btn" id="fold-btn">
         <span>詳細をすべて展開</span>
       </button>
@@ -641,6 +694,18 @@
           <p class="hero-lede">{{PROJECT_SUMMARY_LEDE}}</p>
         </div>
 
+        <!-- Provenance Legend & Interactive AI-Inference Spotlight Bar -->
+        <div class="prov-bar">
+          <div class="prov-legend">
+            <span><span class="prov is-fact">📌 事実</span> 入力根拠あり（<strong>{{FACT_COUNT}}</strong>）</span>
+            <span><span class="prov is-ai">🤖 AI推測</span> AIが文脈補完した仮定（<strong>{{AI_GUESS_COUNT}}</strong>）</span>
+            <span><span class="prov is-open">❓ 未決</span> 判断待ち（<strong>{{UNDECIDED_COUNT}}</strong>）</span>
+          </div>
+          <button type="button" class="spot-btn" id="ai-spot-btn" aria-pressed="false">
+            <span class="spot-label">🤖 AI推測のみ強調表示</span>
+          </button>
+        </div>
+
         <div class="bento-grid">
           <div class="card span-12">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
@@ -648,23 +713,23 @@
               <span class="pill pill-neutral">対象利用者: {{PRIMARY_USERS}}</span>
             </div>
             <div class="thesis-list">
-              <div class="thesis-item">
-                <div class="thesis-label">Why / 解決する課題</div>
+              <div class="thesis-item" data-prov="fact">
+                <div class="thesis-label">Why / 解決する課題 <span class="prov is-fact">📌 事実</span></div>
                 <p>{{KEY_PROBLEM}}</p>
               </div>
-              <div class="thesis-item">
-                <div class="thesis-label">What / 実現する仕組み</div>
+              <div class="thesis-item" data-prov="fact">
+                <div class="thesis-label">What / 実現する仕組み <span class="prov is-fact">📌 事実</span></div>
                 <p>{{KEY_SOLUTION}}</p>
               </div>
-              <div class="thesis-item">
-                <div class="thesis-label">Outcome / 達成ゴール</div>
+              <div class="thesis-item" data-prov="{{OUTCOME_PROV}}">
+                <div class="thesis-label">Outcome / 達成ゴール <span class="prov is-{{OUTCOME_PROV}}">{{OUTCOME_PROV_LABEL}}</span></div>
                 <p>{{SUCCESS_STATE}}</p>
               </div>
             </div>
           </div>
 
-          <div class="card span-4">
-            <div class="stat-label">目標インパクト（主要KPI）</div>
+          <div class="card span-4" data-prov="{{KPI_1_PROV}}">
+            <div class="stat-label">目標インパクト <span class="prov is-{{KPI_1_PROV}}">{{KPI_1_PROV_LABEL}}</span></div>
             <div class="stat-row">
               <span class="stat-value mono">{{KPI_1_VALUE}}</span>
               <span class="pill pill-emerald">{{KPI_1_BADGE}}</span>
@@ -673,8 +738,8 @@
             <div class="stat-note">{{KPI_1_DESC}}</div>
           </div>
 
-          <div class="card span-4">
-            <div class="stat-label">対象ユーザー・利用規模</div>
+          <div class="card span-4" data-prov="fact">
+            <div class="stat-label">対象ユーザー規模 <span class="prov is-fact">📌 事実</span></div>
             <div class="stat-row">
               <span class="stat-value mono">{{KPI_2_VALUE}}</span>
               <span class="pill pill-accent">{{KPI_2_BADGE}}</span>
@@ -683,8 +748,8 @@
             <div class="stat-note">{{KPI_2_DESC}}</div>
           </div>
 
-          <div class="card span-4">
-            <div class="stat-label">初回リリース目標（MVP）</div>
+          <div class="card span-4" data-prov="{{KPI_3_PROV}}">
+            <div class="stat-label">初回リリース目標 <span class="prov is-{{KPI_3_PROV}}">{{KPI_3_PROV_LABEL}}</span></div>
             <div class="stat-row">
               <span class="stat-value mono">{{KPI_3_VALUE}}</span>
               <span class="pill pill-amber">{{KPI_3_BADGE}}</span>
@@ -713,9 +778,9 @@
             <span class="pill pill-emerald">定量改善ターゲット</span>
           </div>
           <div class="impact-grid">
-            <div class="impact-item">
+            <div class="impact-item" data-prov="fact">
               <div class="impact-head">
-                <span>① {{METRIC_1_TITLE}}</span>
+                <span>① {{METRIC_1_TITLE}} <span class="prov is-fact">📌 事実</span></span>
                 <span class="pill pill-emerald">{{METRIC_1_DELTA}}</span>
               </div>
               <div class="bar-compare">
@@ -732,9 +797,9 @@
               </div>
             </div>
 
-            <div class="impact-item">
+            <div class="impact-item" data-prov="ai">
               <div class="impact-head">
-                <span>② {{METRIC_2_TITLE}}</span>
+                <span>② {{METRIC_2_TITLE}} <span class="prov is-ai">🤖 AI推測（目標試算）</span></span>
                 <span class="pill pill-emerald">{{METRIC_2_DELTA}}</span>
               </div>
               <div class="bar-compare">
@@ -754,10 +819,10 @@
         </div>
 
         <div class="split-2">
-          <div class="split-card">
+          <div class="split-card" data-prov="fact">
             <div class="split-head">
               <h4>現行業務のボトルネック（As-Is）</h4>
-              <span class="pill pill-rose">Pain Points</span>
+              <span class="prov is-fact">📌 事実</span>
             </div>
             <ul class="clean-list is-rose">
               <li>{{AS_IS_1}}</li>
@@ -771,9 +836,9 @@
               <span class="pill pill-emerald">Target State</span>
             </div>
             <ul class="clean-list is-ok">
-              <li>{{TO_BE_1}}</li>
-              <li>{{TO_BE_2}}</li>
-              <li>{{TO_BE_3}}</li>
+              <li data-prov="fact"><span class="prov is-fact">📌 事実</span> {{TO_BE_1}}</li>
+              <li data-prov="fact"><span class="prov is-fact">📌 事実</span> {{TO_BE_2}}</li>
+              <li data-prov="ai"><span class="prov is-ai">🤖 AI推測</span> {{TO_BE_3}}</li>
             </ul>
           </div>
         </div>
@@ -865,9 +930,9 @@
               <span class="pill pill-accent">In Scope</span>
             </div>
             <ul class="clean-list">
-              <li>{{IN_SCOPE_1}}</li>
-              <li>{{IN_SCOPE_2}}</li>
-              <li>{{IN_SCOPE_3}}</li>
+              <li data-prov="fact"><span class="prov is-fact">📌 事実</span> {{IN_SCOPE_1}}</li>
+              <li data-prov="fact"><span class="prov is-fact">📌 事実</span> {{IN_SCOPE_2}}</li>
+              <li data-prov="ai"><span class="prov is-ai">🤖 AI推測</span> {{IN_SCOPE_3}}</li>
             </ul>
           </div>
           <div class="split-card">
@@ -876,8 +941,8 @@
               <span class="pill pill-rose">Out of Scope</span>
             </div>
             <ul class="clean-list is-rose">
-              <li>{{OUT_SCOPE_1}}</li>
-              <li>{{OUT_SCOPE_2}}</li>
+              <li data-prov="fact"><span class="prov is-fact">📌 事実</span> {{OUT_SCOPE_1}}</li>
+              <li data-prov="ai"><span class="prov is-ai">🤖 AI推測</span> {{OUT_SCOPE_2}}</li>
             </ul>
           </div>
         </div>
@@ -927,22 +992,18 @@
                   <line x1="128" y1="10" x2="128" y2="250" stroke="var(--border-strong)" stroke-width="1.2"/>
 
                   <!-- Step Nodes -->
-                  <!-- Step 1: Actor 1 -->
                   <rect x="148" y="24" width="146" height="48" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4"/>
                   <text x="221" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">① {{STEP_B1}}</text>
                   <text x="221" y="61" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{STEP_B1_SUB}}</text>
 
-                  <!-- Step 2: System Auto -->
                   <rect x="148" y="106" width="166" height="48" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
                   <text x="231" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">② ✨ {{STEP_B2}}</text>
                   <text x="231" y="143" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{STEP_B2_SUB}}</text>
 
-                  <!-- Step 3: Actor 2 Approve -->
                   <rect x="348" y="188" width="162" height="48" rx="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
                   <text x="429" y="209" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">③ {{STEP_B3}}</text>
                   <text x="429" y="225" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{STEP_B3_SUB}}</text>
 
-                  <!-- Step 4: System Auto Ledger/Export -->
                   <rect x="536" y="106" width="158" height="48" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
                   <text x="615" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">④ ✨ {{STEP_B4}}</text>
                   <text x="615" y="143" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{STEP_B4_SUB}}</text>
@@ -959,9 +1020,9 @@
           <!-- DIAGRAM 3B: As-Is Bottleneck Flow SVG -->
           <div class="tab-panel" id="flow-asis" role="tabpanel">
             <div class="print-tab-title">現行ボトルネックフロー（As-Is）</div>
-            <div class="diagram-card" style="margin-top:0;">
+            <div class="diagram-card" data-prov="fact" style="margin-top:0;">
               <div class="diagram-caption">
-                <span>Fig 03B. 現行（As-Is）業務フローとボトルネック発生箇所</span>
+                <span>Fig 03B. 現行（As-Is）業務フローとボトルネック発生箇所 <span class="prov is-fact">📌 事実</span></span>
                 <span class="pill pill-rose">赤枠＝手作業・手戻り・滞留箇所</span>
               </div>
               <div class="svg-box">
@@ -1005,17 +1066,14 @@
           </div>
           <div class="svg-box">
             <svg viewBox="0 0 720 210" role="img" aria-label="画面遷移・サイトマップ">
-              <!-- Entry Auth -->
               <rect x="16" y="72" width="122" height="64" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
               <text x="77" y="99" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{SCREEN_ENTRY}}</text>
               <text x="77" y="117" text-anchor="middle" font-size="10" fill="var(--fg-muted)">全利用者共通</text>
 
-              <!-- Hub Dashboard -->
               <rect x="180" y="64" width="154" height="80" rx="10" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
               <text x="257" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-fg)">{{SCREEN_HUB}}</text>
               <text x="257" y="115" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">未対応件数・通知一覧</text>
 
-              <!-- Child Screens -->
               <rect x="386" y="14" width="152" height="52" rx="8" fill="var(--surface)" stroke="var(--rose)" stroke-width="1.5"/>
               <text x="462" y="37" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{SCREEN_1}} [Must]</text>
               <text x="462" y="53" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{ACTOR_1}}向け</text>
@@ -1032,7 +1090,6 @@
               <text x="639" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-secondary)">{{SCREEN_4}} [Could]</text>
               <text x="639" y="117" text-anchor="middle" font-size="10" fill="var(--fg-muted)">Phase 2 拡張候補</text>
 
-              <!-- Connectors -->
               <line x1="138" y1="104" x2="176" y2="104" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-accent)"/>
               <path d="M 334 90 L 360 90 L 360 40 L 382 40" fill="none" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-accent)"/>
               <line x1="334" y1="104" x2="382" y2="104" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-accent)"/>
@@ -1063,8 +1120,8 @@
             </div>
           </div>
 
-          <div class="card">
-            <div class="stat-label">業務インパクト（縦）× 実装コスト（横）4象限マップ</div>
+          <div class="card" data-prov="ai">
+            <div class="stat-label">業務インパクト×実装コスト4象限 <span class="prov is-ai">🤖 AI推測（負荷見積）</span></div>
             <div class="svg-box">
               <svg viewBox="0 0 420 165" style="min-width:340px;" role="img" aria-label="効果×実装負荷4象限マップ">
                 <rect x="48" y="12" width="174" height="62" rx="5" fill="var(--emerald-bg)" opacity="0.7"/>
@@ -1080,7 +1137,6 @@
                 <text x="222" y="154" text-anchor="middle" font-size="10" fill="var(--fg-muted)">実装コスト・期間（小 → 大）</text>
                 <text x="16" y="74" text-anchor="middle" font-size="10" fill="var(--fg-muted)" transform="rotate(-90 16 74)">業務効果</text>
 
-                <!-- Feature Plots -->
                 <circle cx="106" cy="44" r="6" fill="var(--rose)"/>
                 <text x="117" y="48" font-size="10.5" font-weight="700" fill="var(--fg)">{{FEAT_1_NAME}}</text>
                 <circle cx="145" cy="60" r="6" fill="var(--rose)"/>
@@ -1094,40 +1150,40 @@
           </div>
         </div>
 
-        <h3 id="sub-feature-table">機能一覧テーブル</h3>
+        <h3 id="sub-feature-table">機能一覧テーブル（事実 vs AI推測の区分付き）</h3>
         <div class="table-card">
           <table>
             <thead>
-              <tr><th>領域 / 画面</th><th>機能名</th><th>誰が・何のために使うか</th><th>優先度</th><th>合意状態</th></tr>
+              <tr><th>領域 / 画面</th><th>機能名</th><th>誰が・何のために使うか</th><th>優先度</th><th>情報根拠・状態</th></tr>
             </thead>
             <tbody>
-              <tr>
+              <tr data-prov="fact">
                 <td>{{FEAT_1_AREA}}</td>
                 <td><strong>{{FEAT_1_NAME}}</strong></td>
                 <td>{{FEAT_1_DESC}}</td>
                 <td><span class="pill pill-rose">Must</span></td>
-                <td><span class="pill pill-emerald">確定</span></td>
+                <td><span class="prov is-fact">📌 事実（確定）</span></td>
               </tr>
-              <tr>
+              <tr data-prov="ai">
                 <td>{{FEAT_2_AREA}}</td>
                 <td><strong>{{FEAT_2_NAME}}</strong></td>
                 <td>{{FEAT_2_DESC}}</td>
                 <td><span class="pill pill-rose">Must</span></td>
-                <td><span class="pill pill-emerald">確定</span></td>
+                <td><span class="prov is-ai">🤖 AI推測（要確認）</span></td>
               </tr>
-              <tr>
+              <tr data-prov="ai">
                 <td>{{FEAT_3_AREA}}</td>
                 <td><strong>{{FEAT_3_NAME}}</strong></td>
                 <td>{{FEAT_3_DESC}}</td>
                 <td><span class="pill pill-accent">Should</span></td>
-                <td><span class="pill pill-amber">⚠️仮定</span></td>
+                <td><span class="prov is-ai">🤖 AI推測（補完）</span></td>
               </tr>
               <tr>
                 <td>{{FEAT_4_AREA}}</td>
                 <td><strong>{{FEAT_4_NAME}}</strong></td>
                 <td>{{FEAT_4_DESC}}</td>
                 <td><span class="pill pill-neutral">Could</span></td>
-                <td><span class="pill pill-rose">❓未決</span></td>
+                <td><span class="prov is-open">❓ 未決</span></td>
               </tr>
             </tbody>
           </table>
@@ -1145,14 +1201,13 @@
         </div>
 
         <!-- DIAGRAM 6: Visual Role x Capability Permission Matrix SVG -->
-        <div class="diagram-card" id="sub-perm-svg">
+        <div class="diagram-card" id="sub-perm-svg" data-prov="{{PERM_PROV}}">
           <div class="diagram-caption">
-            <span>Fig 06. ロール別アクセス権限・操作範囲マトリクス図</span>
+            <span>Fig 06. ロール別アクセス権限・操作範囲マトリクス図 <span class="prov is-{{PERM_PROV}}">{{PERM_PROV_LABEL}}</span></span>
             <span class="pill pill-sky">● 実行可 ／ ▲ 条件付（自部門のみ） ／ － 不可</span>
           </div>
           <div class="svg-box">
             <svg viewBox="0 0 720 184" role="img" aria-label="ロール別権限マトリクス図">
-              <!-- Header Row -->
               <rect x="12" y="10" width="696" height="34" rx="6" fill="var(--surface-subtle)"/>
               <text x="95" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-muted)">利用者ロール</text>
               <text x="245" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">申請・下書き作成</text>
@@ -1160,7 +1215,6 @@
               <text x="525" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">全社集計・CSV出力</text>
               <text x="648" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">マスタ・権限設定</text>
 
-              <!-- Row 1: General User -->
               <line x1="12" y1="86" x2="708" y2="86" stroke="var(--border)"/>
               <text x="95" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{ACTOR_1}}</text>
               <circle cx="245" cy="65" r="9" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
@@ -1169,7 +1223,6 @@
               <text x="525" y="70" text-anchor="middle" font-size="11" fill="var(--amber-fg)">▲ 自分のみ閲覧</text>
               <text x="648" y="70" text-anchor="middle" font-size="12" fill="var(--fg-muted)">－</text>
 
-              <!-- Row 2: Approver -->
               <line x1="12" y1="132" x2="708" y2="132" stroke="var(--border)"/>
               <text x="95" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{ACTOR_2}}</text>
               <circle cx="245" cy="109" r="9" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
@@ -1178,7 +1231,6 @@
               <text x="525" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">▲ 自部門のみ</text>
               <text x="648" y="114" text-anchor="middle" font-size="12" fill="var(--fg-muted)">－</text>
 
-              <!-- Row 3: Admin -->
               <text x="95" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-fg)">システム管理者</text>
               <circle cx="245" cy="153" r="9" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
               <text x="245" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-fg)">●</text>
@@ -1193,37 +1245,37 @@
         </div>
 
         <div class="guardrail-grid">
-          <div class="guardrail-card">
-            <div class="guardrail-tag mono">Devices</div>
+          <div class="guardrail-card" data-prov="{{NFR_1_PROV}}">
+            <div class="guardrail-tag mono">Devices <span class="prov is-{{NFR_1_PROV}}">{{NFR_1_PROV_LABEL}}</span></div>
             <div class="guardrail-title">対応端末・ブラウザ</div>
             <p class="guardrail-desc">{{NFR_DEVICES}}</p>
           </div>
-          <div class="guardrail-card">
-            <div class="guardrail-tag mono">Security</div>
+          <div class="guardrail-card" data-prov="{{NFR_2_PROV}}">
+            <div class="guardrail-tag mono">Security <span class="prov is-{{NFR_2_PROV}}">{{NFR_2_PROV_LABEL}}</span></div>
             <div class="guardrail-title">認証・監査ログ</div>
             <p class="guardrail-desc">{{NFR_SECURITY}}</p>
           </div>
-          <div class="guardrail-card">
-            <div class="guardrail-tag mono">Availability</div>
+          <div class="guardrail-card" data-prov="{{NFR_3_PROV}}">
+            <div class="guardrail-tag mono">Availability <span class="prov is-{{NFR_3_PROV}}">{{NFR_3_PROV_LABEL}}</span></div>
             <div class="guardrail-title">稼働時間・性能目安</div>
             <p class="guardrail-desc">{{NFR_PERFORMANCE}}</p>
           </div>
-          <div class="guardrail-card">
-            <div class="guardrail-tag mono">Migration</div>
+          <div class="guardrail-card" data-prov="{{NFR_4_PROV}}">
+            <div class="guardrail-tag mono">Migration <span class="prov is-{{NFR_4_PROV}}">{{NFR_4_PROV_LABEL}}</span></div>
             <div class="guardrail-title">外部連携・データ移行</div>
             <p class="guardrail-desc">{{NFR_INTEGRATION}}</p>
           </div>
         </div>
       </section>
 
-      <!-- 06 Roadmap, Consensus Progress & Open Questions (Diagram 7 + Diagram 8) -->
+      <!-- 06 Roadmap, Consensus Progress & AI-Inference Audit Table (Diagram 7 + Diagram 8) -->
       <section class="sec-block" id="sec-roadmap">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">06</span>
-            <h2>フェーズ計画・合意進捗・未決事項</h2>
+            <h2>フェーズ計画・AI推測の確認リスト・未決事項</h2>
           </div>
-          <span class="sec-sub">マイルストーン計画と着手前に決めるべき論点</span>
+          <span class="sec-sub">マイルストーン計画とAI補完箇所の総点検</span>
         </div>
 
         <!-- DIAGRAM 7: Multi-Track Milestone Gantt -->
@@ -1257,28 +1309,28 @@
           </div>
         </div>
 
-        <!-- DIAGRAM 8: Consensus Readiness Stacked Bar -->
+        <!-- DIAGRAM 8: Provenance & Consensus Breakdown Bar -->
         <div class="diagram-card" id="sub-open-questions">
           <div class="diagram-caption">
-            <span>Fig 08. 要件合意ステータス内訳（確定 ／ 仮定 ／ 未決）</span>
-            <span class="pill pill-amber">未決論点の解消で仕様FIX</span>
+            <span>Fig 08. 情報根拠・合意ステータス内訳（事実 ／ AI推測 ／ 未決）</span>
+            <span class="pill pill-amber">AI推測の確認と未決解消で仕様FIX</span>
           </div>
           <div class="stack-bar">
-            <div class="stack-seg" style="width:{{CONFIRMED_PCT}}%;background:var(--emerald);"></div>
-            <div class="stack-seg" style="width:{{ASSUMED_PCT}}%;background:var(--amber);"></div>
+            <div class="stack-seg" style="width:{{FACT_PCT}}%;background:var(--emerald);"></div>
+            <div class="stack-seg" style="width:{{AI_GUESS_PCT}}%;background:var(--amber);"></div>
             <div class="stack-seg" style="width:{{UNDECIDED_PCT}}%;background:var(--rose);"></div>
           </div>
           <div class="stack-legend">
-            <span><i class="legend-dot" style="background:var(--emerald);"></i><strong>確定済み</strong>: {{CONFIRMED_COUNT}}</span>
-            <span><i class="legend-dot" style="background:var(--amber);"></i><strong>⚠️ 仮定置き（要確認）</strong>: {{ASSUMED_COUNT}}</span>
+            <span><i class="legend-dot" style="background:var(--emerald);"></i><strong>📌 事実（入力根拠あり）</strong>: {{FACT_COUNT}}</span>
+            <span><i class="legend-dot" style="background:var(--amber);"></i><strong>🤖 AI推測（仮定補完・要確認）</strong>: {{AI_GUESS_COUNT}}</span>
             <span><i class="legend-dot" style="background:var(--rose);"></i><strong>❓ 未決事項（要決定）</strong>: {{UNDECIDED_COUNT}}</span>
           </div>
         </div>
 
         <div class="banner is-amber">
-          <span class="banner-tag mono">Decision Needed</span>
+          <span class="banner-tag mono">AI Inference Audit</span>
           <div class="banner-body">
-            <strong>開発着手前に確認・決定したい論点</strong>
+            <strong>AIが推測で補完した箇所（🤖）と未決事項（❓）の確認リスト</strong>
             <p>{{OPEN_QUESTIONS_SUMMARY}}</p>
           </div>
         </div>
@@ -1286,17 +1338,17 @@
         <div class="table-card">
           <table>
             <thead>
-              <tr><th>区分</th><th>論点・仮定内容</th><th>推奨案 / 外れた場合の影響範囲</th><th>確認先・期限</th></tr>
+              <tr><th>情報根拠</th><th>箇所・AIが推測して補った内容 / 未決論点</th><th>推測した理由・外れた場合の影響範囲</th><th>確認先・期限</th></tr>
             </thead>
             <tbody>
-              <tr>
-                <td><span class="pill pill-amber">⚠️仮定</span></td>
-                <td>{{ASSUMPTION_1}}</td>
-                <td>{{ASSUMPTION_1_IMPACT}}</td>
-                <td>{{ASSUMPTION_1_OWNER}}</td>
+              <tr data-prov="ai">
+                <td><span class="prov is-ai">🤖 AI推測</span></td>
+                <td>{{AI_GUESS_1}}</td>
+                <td>{{AI_GUESS_1_IMPACT}}</td>
+                <td>{{AI_GUESS_1_OWNER}}</td>
               </tr>
               <tr>
-                <td><span class="pill pill-rose">❓未決</span></td>
+                <td><span class="prov is-open">❓ 未決</span></td>
                 <td>{{QUESTION_1}}</td>
                 <td>{{QUESTION_1_OPTION}}</td>
                 <td>{{QUESTION_1_OWNER}}</td>
@@ -1334,6 +1386,26 @@
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // Toggle AI-Inference Spotlight Mode
+  const spotBtns = [document.getElementById('ai-spot-btn'), document.getElementById('sb-ai-btn')].filter(Boolean);
+  const setSpotAi = (on) => {
+    if (on) {
+      root.setAttribute('data-spot-ai', 'on');
+      document.querySelectorAll('details.fold').forEach((d) => {
+        if (d.querySelector('[data-prov="ai"]')) d.open = true;
+      });
+    } else {
+      root.removeAttribute('data-spot-ai');
+    }
+    spotBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('is-spot-on', on);
+      const lbl = b.querySelector('.spot-label');
+      if (lbl) lbl.textContent = on ? '🤖 AI推測強調を解除' : '🤖 AI推測のみ強調表示';
+    });
+  };
+  spotBtns.forEach((b) => b.addEventListener('click', () => setSpotAi(root.getAttribute('data-spot-ai') !== 'on')));
 
   // Desktop sidebar collapse / reopen + Mobile drawer
   const collapseBtn = document.getElementById('collapse-btn');

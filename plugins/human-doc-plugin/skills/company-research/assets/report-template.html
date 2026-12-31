@@ -513,6 +513,55 @@
   .tk-card h4 { font-size: .91rem; font-weight: 700; color: var(--fg); margin-bottom: .28rem; }
   .tk-card p { font-size: .81rem; color: var(--fg-secondary); margin: 0; line-height: 1.6; }
 
+  /* ===== Fact vs AI-Inference Provenance System ===== */
+  .prov-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem;
+    padding: .75rem 1rem; margin-bottom: 1.4rem; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  }
+  .prov-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .85rem; font-size: .77rem; color: var(--fg-secondary); }
+  .prov {
+    display: inline-flex; align-items: center; gap: .25rem;
+    padding: .12rem .48rem; border-radius: 5px;
+    font-size: .69rem; font-weight: 700; line-height: 1.35; white-space: nowrap; vertical-align: middle;
+  }
+  .prov.is-fact { background: var(--emerald-bg); color: var(--emerald-fg); border: 1px solid var(--emerald-border); }
+  .prov.is-ai   { background: var(--amber-bg); color: var(--amber-fg); border: 1.5px dashed var(--amber); }
+  .prov.is-open { background: var(--rose-bg); color: var(--rose-fg); border: 1px solid var(--rose-border); }
+
+  .card[data-prov="ai"], .diagram-card[data-prov="ai"], .split-card[data-prov="ai"],
+  .thesis-item[data-prov="ai"], .tk-card[data-prov="ai"], .banner[data-prov="ai"] {
+    border: 1.5px dashed var(--amber);
+  }
+  tr[data-prov="ai"] td { background: var(--amber-bg); }
+  tr[data-prov="ai"] td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+  li[data-prov="ai"] {
+    background: var(--amber-bg); border-left: 3px solid var(--amber);
+    padding: .25rem .55rem .25rem 1.1rem; border-radius: 0 6px 6px 0;
+  }
+  span.ai-inline[data-prov="ai"] {
+    background: var(--amber-bg); color: var(--fg);
+    border-bottom: 1.5px dashed var(--amber); padding: .04rem .3rem; border-radius: 4px;
+  }
+
+  .spot-btn {
+    display: inline-flex; align-items: center; gap: .38rem;
+    padding: .38rem .78rem; border-radius: 7px;
+    border: 1.5px dashed var(--amber); background: var(--amber-bg); color: var(--amber-fg);
+    font-size: .76rem; font-weight: 700; cursor: pointer; transition: all .15s ease; white-space: nowrap;
+  }
+  .spot-btn:hover { filter: brightness(0.97); }
+  .spot-btn[aria-pressed="true"], .util-btn.is-spot-on {
+    background: var(--amber) !important; color: #ffffff !important; border-style: solid !important; border-color: var(--amber) !important;
+  }
+  html[data-spot-ai="on"] [data-prov="fact"] {
+    opacity: 0.28; filter: grayscale(35%); transition: opacity .18s ease, filter .18s ease;
+  }
+  html[data-spot-ai="on"] [data-prov="ai"] {
+    opacity: 1 !important; filter: none !important; box-shadow: 0 0 0 2px var(--amber);
+  }
+  html[data-spot-ai="on"] tr[data-prov="ai"] { box-shadow: none; outline: 2px solid var(--amber); outline-offset: -2px; }
+
   /* ===== Accordions (<details class="fold">) ===== */
   details.fold {
     background: var(--surface); border: 1px solid var(--border);
@@ -557,10 +606,11 @@
       --fg: #0f172a; --fg-secondary: #334155; --fg-muted: #64748b; --border: #cbd5e1;
     }
     body { background: #fff !important; font-size: 10.5pt; }
-    .sidebar, .reopen-btn, .mobile-bar, .sb-backdrop { display: none !important; }
+    .sidebar, .reopen-btn, .mobile-bar, .sb-backdrop, .spot-btn { display: none !important; }
+    html[data-spot-ai="on"] [data-prov="fact"] { opacity: 1 !important; filter: none !important; }
     .app-shell { display: block !important; }
     .content-wrap { max-width: 100% !important; padding: 0 !important; }
-    .card, .split-card, .table-card, .flow-canvas, .feed, .tk-card, details.fold, .banner {
+    .card, .split-card, .table-card, .flow-canvas, .feed, .tk-card, details.fold, .banner, .prov-bar {
       box-shadow: none !important; break-inside: avoid;
     }
     .tab-bar { display: none !important; }
@@ -632,11 +682,14 @@
       <div class="sb-group-label">Action &amp; Sources</div>
       <ul class="sb-list">
         <li><a href="#sec-insights" class="sb-link"><span class="sb-num mono">05</span>{{PURPOSE_NAV_SHORT}}</a></li>
-        <li><a href="#sec-sources" class="sb-link"><span class="sb-num mono">06</span>要点まとめ・出典</a></li>
+        <li><a href="#sec-sources" class="sb-link"><span class="sb-num mono">06</span>AI推測ログ・要点・出典</a></li>
       </ul>
     </nav>
 
     <div class="sb-footer">
+      <button type="button" class="util-btn" id="sb-ai-btn" aria-pressed="false">
+        <span class="spot-label">🤖 AI推測のみ強調表示</span>
+      </button>
       <button type="button" class="util-btn" id="fold-btn">
         <span>詳細をすべて展開</span>
       </button>
@@ -674,30 +727,41 @@
           </div>
         </div>
 
+        <!-- Provenance Legend & Interactive AI-Inference Spotlight Bar -->
+        <div class="prov-bar">
+          <div class="prov-legend">
+            <span><span class="prov is-fact">📌 事実</span> 公開一次情報・出典あり（<strong>{{FACT_COUNT}}</strong>）</span>
+            <span><span class="prov is-ai">🤖 AI推測</span> AIによる考察・相対採点・仮説（<strong>{{AI_GUESS_COUNT}}</strong>）</span>
+          </div>
+          <button type="button" class="spot-btn" id="ai-spot-btn" aria-pressed="false">
+            <span class="spot-label">🤖 AI推測のみ強調表示</span>
+          </button>
+        </div>
+
         <div class="bento-grid">
           <div class="card span-12">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
               <span class="mono" style="font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-muted);">Executive Thesis</span>
-              <span class="pill pill-sky">Fact-Based Briefing</span>
+              <span class="pill pill-sky">Provenance-Tracked Briefing</span>
             </div>
             <div class="thesis-list">
-              <div class="thesis-item">
-                <div class="thesis-label">Revenue Engine / 何で稼ぐか</div>
+              <div class="thesis-item" data-prov="fact">
+                <div class="thesis-label">Revenue Engine / 何で稼ぐか <span class="prov is-fact">📌 事実</span></div>
                 <p>{{REVENUE_MODEL_SUMMARY}}</p>
               </div>
-              <div class="thesis-item">
-                <div class="thesis-label">Strategic Focus / 注力方向性</div>
+              <div class="thesis-item" data-prov="fact">
+                <div class="thesis-label">Strategic Focus / 注力方向性 <span class="prov is-fact">📌 事実</span></div>
                 <p>{{STRATEGIC_FOCUS_SUMMARY}}</p>
               </div>
-              <div class="thesis-item">
-                <div class="thesis-label">Implication / 本調査の示唆</div>
+              <div class="thesis-item" data-prov="ai">
+                <div class="thesis-label">Implication / 本調査の示唆 <span class="prov is-ai">🤖 AI推測</span></div>
                 <p>{{KEY_IMPLICATION_SUMMARY}}</p>
               </div>
             </div>
           </div>
 
-          <div class="card span-3">
-            <div class="stat-label">売上高（{{FISCAL_PERIOD}}）</div>
+          <div class="card span-3" data-prov="fact">
+            <div class="stat-label">売上高（{{FISCAL_PERIOD}}） <span class="prov is-fact">📌 事実</span></div>
             <div class="stat-row">
               <span class="stat-value mono">{{REVENUE_VALUE}}</span>
               <span class="pill pill-emerald">{{REVENUE_YOY}}</span>
@@ -706,8 +770,8 @@
             <div class="stat-note">{{REVENUE_NOTE}}</div>
           </div>
 
-          <div class="card span-3">
-            <div class="stat-label">営業利益・利益率</div>
+          <div class="card span-3" data-prov="fact">
+            <div class="stat-label">営業利益・利益率 <span class="prov is-fact">📌 事実</span></div>
             <div class="stat-row">
               <span class="stat-value mono">{{PROFIT_VALUE}}</span>
               <span class="pill pill-emerald">{{PROFIT_BADGE}}</span>
@@ -716,8 +780,8 @@
             <div class="stat-note">{{PROFIT_NOTE}}</div>
           </div>
 
-          <div class="card span-3">
-            <div class="stat-label">従業員規模</div>
+          <div class="card span-3" data-prov="fact">
+            <div class="stat-label">従業員規模 <span class="prov is-fact">📌 事実</span></div>
             <div class="stat-row">
               <span class="stat-value mono">{{EMPLOYEES_VALUE}}</span>
             </div>
@@ -725,8 +789,8 @@
             <div class="stat-note">{{EMPLOYEES_NOTE}}</div>
           </div>
 
-          <div class="card span-3">
-            <div class="stat-label">財務基盤 / 市場ステージ</div>
+          <div class="card span-3" data-prov="fact">
+            <div class="stat-label">財務基盤 / ステージ <span class="prov is-fact">📌 事実</span></div>
             <div class="stat-row">
               <span class="stat-value mono">{{EQUITY_OR_STAGE_VALUE}}</span>
             </div>
@@ -735,9 +799,9 @@
           </div>
         </div>
 
-        <details class="fold">
+        <details class="fold" data-prov="fact">
           <summary>
-            <span>会社基本データ・グループ体制を表示（正式社名・代表者・所在地・資本構成・公式URL）</span>
+            <span>会社基本データ・グループ体制を表示 <span class="prov is-fact">📌 事実</span></span>
             <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </summary>
           <div class="fold-content">
@@ -768,7 +832,7 @@
         </div>
         <p>{{BUSINESS_MODEL_TEXT}}</p>
 
-        <div class="flow-canvas">
+        <div class="flow-canvas" data-prov="fact">
           <div class="flow-track">
             <div class="flow-node">
               <div class="flow-step mono">01 · Touchpoint</div>
@@ -790,9 +854,9 @@
           </div>
         </div>
 
-        <h3 id="sub-revenue-mix">売上・収益構成比</h3>
+        <h3 id="sub-revenue-mix">売上・収益構成比 <span class="prov is-fact">📌 事実</span></h3>
         <div class="chart-grid">
-          <div class="card">
+          <div class="card" data-prov="fact">
             <div class="stat-label">事業セグメント構成比</div>
             <div class="stack-bar">
               <div class="stack-seg" style="width:{{SEG_1_PCT}}%;background:var(--accent);"></div>
@@ -803,7 +867,7 @@
               <span><i class="legend-dot" style="background:var(--emerald);"></i>{{SEG_2_NAME}} ({{SEG_2_PCT}}%)</span>
             </div>
           </div>
-          <div class="card">
+          <div class="card" data-prov="fact">
             <div class="stat-label">{{MIX_2_TITLE}}</div>
             <div class="stack-bar">
               <div class="stack-seg" style="width:{{MIX_2_A_PCT}}%;background:var(--sky);"></div>
@@ -819,20 +883,22 @@
         <div class="table-card">
           <table>
             <thead>
-              <tr><th>事業 / セグメント</th><th>対象顧客・提供価値</th><th>マネタイズ構造</th><th>売上・位置づけ</th></tr>
+              <tr><th>事業 / セグメント</th><th>対象顧客・提供価値</th><th>マネタイズ構造</th><th>売上・位置づけ</th><th>情報根拠</th></tr>
             </thead>
             <tbody>
-              <tr>
+              <tr data-prov="fact">
                 <td><strong>{{SEG_1_NAME}}</strong></td>
                 <td>{{SEG_1_TARGET}}</td>
                 <td>{{SEG_1_MODEL}}</td>
                 <td><span class="pill pill-accent">{{SEG_1_SHARE}}</span></td>
+                <td><span class="prov is-fact">📌 事実</span></td>
               </tr>
-              <tr>
+              <tr data-prov="fact">
                 <td><strong>{{SEG_2_NAME}}</strong></td>
                 <td>{{SEG_2_TARGET}}</td>
                 <td>{{SEG_2_MODEL}}</td>
                 <td><span class="pill pill-emerald">{{SEG_2_SHARE}}</span></td>
+                <td><span class="prov is-fact">📌 事実</span></td>
               </tr>
             </tbody>
           </table>
@@ -849,8 +915,8 @@
           <span class="sec-sub">公開決算ファクト（グラフ／数値表切替）</span>
         </div>
 
-        <div class="banner is-fact">
-          <span class="banner-tag mono">Fact</span>
+        <div class="banner is-fact" data-prov="fact">
+          <span class="banner-tag mono">📌 Fact</span>
           <div class="banner-body">
             <strong>決算ハイライト（公開一次情報）</strong>
             <p>{{FINANCIAL_FACT_SUMMARY}}</p>
@@ -865,8 +931,8 @@
 
           <div class="tab-panel is-active" id="fin-chart" role="tabpanel">
             <div class="print-tab-title">業績ビジュアル推移</div>
-            <div class="card">
-              <div class="stat-label">売上高・営業利益の推移（インラインSVGチャート）</div>
+            <div class="card" data-prov="fact">
+              <div class="stat-label">売上高・営業利益の推移（インラインSVGチャート） <span class="prov is-fact">📌 事実</span></div>
               <div class="svg-chart-box">
                 {{INLINE_SVG_FINANCIAL_CHART}}
               </div>
@@ -878,20 +944,22 @@
             <div class="table-card">
               <table>
                 <thead>
-                  <tr><th>期間</th><th>売上高</th><th>営業利益（利益率）</th><th>増減要因・ドライバー</th></tr>
+                  <tr><th>期間</th><th>売上高</th><th>営業利益（利益率）</th><th>増減要因・ドライバー</th><th>情報根拠</th></tr>
                 </thead>
                 <tbody>
-                  <tr>
+                  <tr data-prov="fact">
                     <td class="mono">{{FY_PREV}}</td>
                     <td class="mono">{{FY_PREV_REV}}</td>
                     <td class="mono">{{FY_PREV_OP}}</td>
                     <td>{{FY_PREV_NOTE}}</td>
+                    <td><span class="prov is-fact">📌 事実</span></td>
                   </tr>
-                  <tr>
+                  <tr data-prov="fact">
                     <td class="mono"><strong>{{FY_CURR}}</strong></td>
                     <td class="mono"><strong>{{FY_CURR_REV}}</strong></td>
                     <td class="mono"><strong>{{FY_CURR_OP}}</strong></td>
                     <td>{{FY_CURR_NOTE}}</td>
+                    <td><span class="prov is-fact">📌 事実</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -911,14 +979,14 @@
         </div>
 
         <div class="viz-split">
-          <div class="card">
-            <div class="stat-label">市場ポジショニング・バブルマップ（SVG）</div>
+          <div class="card" data-prov="ai">
+            <div class="stat-label">市場ポジショニングマップ <span class="prov is-ai">🤖 AI推測（相対座標）</span></div>
             <div class="svg-chart-box" style="min-width:0;">
               {{INLINE_SVG_POSITIONING_MAP}}
             </div>
           </div>
-          <div class="card">
-            <div class="stat-label">競合5軸ケイパビリティ比較（SVGレーダー）</div>
+          <div class="card" data-prov="ai">
+            <div class="stat-label">競合5軸ケイパビリティ比較 <span class="prov is-ai">🤖 AI推測（定性採点）</span></div>
             <div class="svg-chart-box" style="min-width:0;">
               {{INLINE_SVG_RADAR_CHART}}
             </div>
@@ -936,11 +1004,11 @@
             <div class="table-card">
               <table>
                 <thead>
-                  <tr><th>比較軸</th><th>{{COMPANY_NAME}}</th><th>{{COMPETITOR_1}}</th><th>{{COMPETITOR_2}}</th></tr>
+                  <tr><th>比較軸</th><th>{{COMPANY_NAME}}</th><th>{{COMPETITOR_1}}</th><th>{{COMPETITOR_2}}</th><th>情報根拠</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td><strong>競争軸・強み</strong></td><td>{{COMP_POS_SELF}}</td><td>{{COMP_POS_1}}</td><td>{{COMP_POS_2}}</td></tr>
-                  <tr><td><strong>主要顧客・価格帯</strong></td><td>{{COMP_SEG_SELF}}</td><td>{{COMP_SEG_1}}</td><td>{{COMP_SEG_2}}</td></tr>
+                  <tr data-prov="ai"><td><strong>競争軸・強み比較</strong></td><td>{{COMP_POS_SELF}}</td><td>{{COMP_POS_1}}</td><td>{{COMP_POS_2}}</td><td><span class="prov is-ai">🤖 AI推測</span></td></tr>
+                  <tr data-prov="fact"><td><strong>主要顧客・公開規模</strong></td><td>{{COMP_SEG_SELF}}</td><td>{{COMP_SEG_1}}</td><td>{{COMP_SEG_2}}</td><td><span class="prov is-fact">📌 事実</span></td></tr>
                 </tbody>
               </table>
             </div>
@@ -949,20 +1017,20 @@
           <div class="tab-panel" id="comp-swot" role="tabpanel">
             <div class="print-tab-title">SWOT 4象限分析</div>
             <div class="split-2">
-              <div class="split-card">
-                <div class="split-head"><h4>Strengths / 強み</h4><span class="pill pill-emerald">内部・強み</span></div>
+              <div class="split-card" data-prov="fact">
+                <div class="split-head"><h4>Strengths / 強み</h4><span class="prov is-fact">📌 事実ベース</span></div>
                 <ul class="clean-list is-ok"><li>{{SWOT_S1}}</li></ul>
               </div>
-              <div class="split-card">
-                <div class="split-head"><h4>Weaknesses / 弱み・課題</h4><span class="pill pill-amber">内部・課題</span></div>
+              <div class="split-card" data-prov="ai">
+                <div class="split-head"><h4>Weaknesses / 弱み・課題</h4><span class="prov is-ai">🤖 AI推測</span></div>
                 <ul class="clean-list is-amber"><li>{{SWOT_W1}}</li></ul>
               </div>
-              <div class="split-card">
-                <div class="split-head"><h4>Opportunities / 機会</h4><span class="pill pill-sky">外部・追い風</span></div>
+              <div class="split-card" data-prov="ai">
+                <div class="split-head"><h4>Opportunities / 機会</h4><span class="prov is-ai">🤖 AI推測</span></div>
                 <ul class="clean-list"><li>{{SWOT_O1}}</li></ul>
               </div>
-              <div class="split-card">
-                <div class="split-head"><h4>Threats / 脅威・リスク</h4><span class="pill pill-rose">外部・リスク</span></div>
+              <div class="split-card" data-prov="ai">
+                <div class="split-head"><h4>Threats / 脅威・リスク</h4><span class="prov is-ai">🤖 AI推測</span></div>
                 <ul class="clean-list is-rose"><li>{{SWOT_T1}}</li></ul>
               </div>
             </div>
@@ -977,21 +1045,21 @@
             <span class="sec-num mono">04</span>
             <h2>注目動向・戦略タイムライン</h2>
           </div>
-          <span class="sec-sub">過去12〜24か月の重要アクション</span>
+          <span class="sec-sub">過去12〜24か月の重要アクション（公開事実）</span>
         </div>
 
-        <div class="feed">
+        <div class="feed" data-prov="fact">
           <div class="feed-item">
             <div class="feed-date mono">{{NEWS_1_DATE}}</div>
             <div>
-              <div class="feed-title">{{NEWS_1_TITLE}}</div>
+              <div class="feed-title">{{NEWS_1_TITLE}} <span class="prov is-fact">📌 事実</span></div>
               <p class="feed-desc">{{NEWS_1_DESC}}</p>
             </div>
           </div>
           <div class="feed-item">
             <div class="feed-date mono">{{NEWS_2_DATE}}</div>
             <div>
-              <div class="feed-title">{{NEWS_2_TITLE}}</div>
+              <div class="feed-title">{{NEWS_2_TITLE}} <span class="prov is-fact">📌 事実</span></div>
               <p class="feed-desc">{{NEWS_2_DESC}}</p>
             </div>
           </div>
@@ -1005,13 +1073,13 @@
             <span class="sec-num mono">05</span>
             <h2>{{PURPOSE_SECTION_TITLE}}</h2>
           </div>
-          <span class="sec-sub">公開事実から導いた考察・仮説</span>
+          <span class="sec-sub">公開事実からAIが導出した考察・仮説</span>
         </div>
 
-        <div class="banner is-hypo">
-          <span class="banner-tag mono">Hypothesis</span>
+        <div class="banner is-hypo" data-prov="ai">
+          <span class="banner-tag mono">🤖 AI Inference</span>
           <div class="banner-body">
-            <strong>事実（Fact）と仮説（Hypothesis）の分離</strong>
+            <strong>事実（📌）からAIが推測した仮説（🤖）</strong>
             <p>{{PURPOSE_HYPOTHESIS_SUMMARY}}</p>
           </div>
         </div>
@@ -1019,32 +1087,54 @@
         {{PURPOSE_SPECIFIC_CONTENT}}
       </section>
 
-      <!-- 06 Takeaways & Sources -->
+      <!-- 06 AI Inference Log, Takeaways & Sources -->
       <section class="sec-block" id="sec-sources">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">06</span>
-            <h2>要点まとめ・出典レジストリ</h2>
+            <h2>AI推測ログ・要点まとめ・出典レジストリ</h2>
           </div>
-          <span class="sec-sub">意思決定ポイントと一次情報トレース</span>
+          <span class="sec-sub">どこがAIの推論かの総覧と一次情報トレース</span>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>区分</th><th>本レポートでAIが推測・相対評価した箇所</th><th>手がかりにした公開事実（根拠）</th><th>確認・検証ポイント</th></tr>
+            </thead>
+            <tbody>
+              <tr data-prov="ai">
+                <td><span class="prov is-ai">🤖 AI推測</span></td>
+                <td>{{AI_LOG_1_CONTENT}}</td>
+                <td>{{AI_LOG_1_FACT_BASIS}}</td>
+                <td>{{AI_LOG_1_VERIFY}}</td>
+              </tr>
+              <tr data-prov="ai">
+                <td><span class="prov is-ai">🤖 AI推測</span></td>
+                <td>{{AI_LOG_2_CONTENT}}</td>
+                <td>{{AI_LOG_2_FACT_BASIS}}</td>
+                <td>{{AI_LOG_2_VERIFY}}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <div class="takeaways">
-          <div class="tk-card">
-            <div class="tk-num mono">TAKEAWAY 01</div>
+          <div class="tk-card" data-prov="fact">
+            <div class="tk-num mono">TAKEAWAY 01 <span class="prov is-fact">📌 事実</span></div>
             <h4>{{TAKEAWAY_1_TITLE}}</h4>
             <p>{{TAKEAWAY_1_DESC}}</p>
           </div>
-          <div class="tk-card">
-            <div class="tk-num mono">TAKEAWAY 02</div>
+          <div class="tk-card" data-prov="ai">
+            <div class="tk-num mono">TAKEAWAY 02 <span class="prov is-ai">🤖 AI推測</span></div>
             <h4>{{TAKEAWAY_2_TITLE}}</h4>
             <p>{{TAKEAWAY_2_DESC}}</p>
           </div>
         </div>
 
-        <details class="fold">
+        <details class="fold" data-prov="fact">
           <summary>
-            <span>出典・参照ソース一覧（調査日: {{RESEARCH_DATE}}）を表示</span>
+            <span>出典・参照ソース一覧（調査日: {{RESEARCH_DATE}}）を表示 <span class="prov is-fact">📌 一次情報</span></span>
             <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </summary>
           <div class="fold-content">
@@ -1074,6 +1164,26 @@
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // Toggle AI-Inference Spotlight Mode
+  const spotBtns = [document.getElementById('ai-spot-btn'), document.getElementById('sb-ai-btn')].filter(Boolean);
+  const setSpotAi = (on) => {
+    if (on) {
+      root.setAttribute('data-spot-ai', 'on');
+      document.querySelectorAll('details.fold').forEach((d) => {
+        if (d.querySelector('[data-prov="ai"]')) d.open = true;
+      });
+    } else {
+      root.removeAttribute('data-spot-ai');
+    }
+    spotBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('is-spot-on', on);
+      const lbl = b.querySelector('.spot-label');
+      if (lbl) lbl.textContent = on ? '🤖 AI推測強調を解除' : '🤖 AI推測のみ強調表示';
+    });
+  };
+  spotBtns.forEach((b) => b.addEventListener('click', () => setSpotAi(root.getAttribute('data-spot-ai') !== 'on')));
 
   // Desktop sidebar collapse / reopen + Mobile drawer
   const collapseBtn = document.getElementById('collapse-btn');
