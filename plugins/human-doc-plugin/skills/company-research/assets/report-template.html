@@ -367,6 +367,10 @@
     display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: .9rem; margin: 1rem 0;
   }
+  .chart-grid-3 {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: .9rem; margin: .85rem 0 1.1rem;
+  }
   .stack-bar {
     display: flex; height: 11px; width: 100%; border-radius: 999px;
     overflow: hidden; background: var(--surface-subtle); gap: 2px; margin-top: .45rem;
@@ -378,11 +382,11 @@
   }
   .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .35rem; }
 
-  .svg-chart-box { width: 100%; overflow-x: auto; padding: .4rem 0 .15rem; }
-  .svg-chart-box svg { width: 100%; height: auto; min-width: 560px; display: block; }
+  .svg-chart-box { width: 100%; overflow-x: auto; padding: .25rem 0 .15rem; }
+  .svg-chart-box svg { width: 100%; height: auto; display: block; }
 
-  .bar-compare { display: flex; flex-direction: column; gap: .65rem; margin-top: .5rem; }
-  .bar-row { display: grid; grid-template-columns: 150px 1fr 86px; align-items: center; gap: .75rem; font-size: .81rem; }
+  .bar-compare { display: flex; flex-direction: column; gap: .62rem; margin-top: .5rem; }
+  .bar-row { display: grid; grid-template-columns: 148px 1fr 84px; align-items: center; gap: .68rem; font-size: .8rem; }
   .bar-track { height: 9px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
   .bar-val { text-align: right; font-weight: 600; color: var(--fg); }
@@ -394,11 +398,11 @@
   }
   .diagram-caption {
     font-size: .75rem; font-weight: 600; color: var(--fg-muted);
-    margin-bottom: .65rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
+    margin-bottom: .68rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
   }
   .viz-split { display: grid; grid-template-columns: 1fr 1fr; gap: .95rem; margin: 1rem 0; align-items: stretch; }
-  .donut-wrap { display: flex; align-items: center; gap: 1rem; margin-top: .45rem; }
-  .donut-svg { width: 104px; height: 104px; flex-shrink: 0; }
+  .donut-wrap { display: flex; align-items: center; gap: .95rem; margin-top: .45rem; }
+  .donut-svg { width: 96px; height: 96px; flex-shrink: 0; }
 
   /* ===== Split Compare & 2x2 Matrix (SWOT) ===== */
   .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .95rem; margin: 1rem 0; }
@@ -610,7 +614,7 @@
     html[data-spot-ai="on"] [data-prov="fact"] { opacity: 1 !important; filter: none !important; }
     .app-shell { display: block !important; }
     .content-wrap { max-width: 100% !important; padding: 0 !important; }
-    .card, .split-card, .table-card, .flow-canvas, .feed, .tk-card, details.fold, .banner, .prov-bar {
+    .card, .diagram-card, .split-card, .table-card, .flow-canvas, .feed, .tk-card, details.fold, .banner, .prov-bar {
       box-shadow: none !important; break-inside: avoid;
     }
     .tab-bar { display: none !important; }
@@ -671,17 +675,39 @@
         <li>
           <a href="#sec-business" class="sb-link"><span class="sb-num mono">01</span>事業構造とモデル</a>
           <ul class="sb-sublist">
-            <li><a href="#sub-revenue-mix" class="sb-sublink">売上・収益構成比</a></li>
+            <li><a href="#sub-flywheel" class="sb-sublink">エコシステム商流図</a></li>
+            <li><a href="#sub-donuts" class="sb-sublink">3連ドーナツ構成比</a></li>
           </ul>
         </li>
-        <li><a href="#sec-financials" class="sb-link"><span class="sb-num mono">02</span>業績推移・ドライバー</a></li>
-        <li><a href="#sec-competition" class="sb-link"><span class="sb-num mono">03</span>競合比較・SWOT</a></li>
-        <li><a href="#sec-moves" class="sb-link"><span class="sb-num mono">04</span>注目動向タイムライン</a></li>
+        <li>
+          <a href="#sec-financials" class="sb-link"><span class="sb-num mono">02</span>業績推移・ドライバー</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-combo-chart" class="sb-sublink">売上×利益率コンボ図</a></li>
+            <li><a href="#sub-gen-bridge" class="sb-sublink">成長牽引・事業別比較</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-competition" class="sb-link"><span class="sb-num mono">03</span>競合比較・SWOT</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-pos-radar" class="sb-sublink">2軸マップ＆5軸レーダー</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-moves" class="sb-link"><span class="sb-num mono">04</span>3軸戦略ロードマップ</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-roadmap-svg" class="sb-sublink">事業・投資連動マップ</a></li>
+          </ul>
+        </li>
       </ul>
 
-      <div class="sb-group-label">Action &amp; Sources</div>
+      <div class="sb-group-label">AI Inference &amp; Sources</div>
       <ul class="sb-list">
-        <li><a href="#sec-insights" class="sb-link"><span class="sb-num mono">05</span>{{PURPOSE_NAV_SHORT}}</a></li>
+        <li>
+          <a href="#sec-insights" class="sb-link"><span class="sb-num mono">05</span>{{PURPOSE_NAV_SHORT}}</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-causal-tree" class="sb-sublink">バリュードライバー因果図</a></li>
+          </ul>
+        </li>
         <li><a href="#sec-sources" class="sb-link"><span class="sb-num mono">06</span>AI推測ログ・要点・出典</a></li>
       </ul>
     </nav>
@@ -821,61 +847,136 @@
         </details>
       </section>
 
-      <!-- 01 Business Model -->
+      <!-- 01 Business Model (Fig 01: 2D Ecosystem Flywheel SVG + Fig 02: 3 Donut Rings) -->
       <section class="sec-block" id="sec-business">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">01</span>
             <h2>事業構造とビジネスモデル</h2>
           </div>
-          <span class="sec-sub">商流キャンバスと収益構成比</span>
+          <span class="sec-sub">エコシステム商流構造と3大構成比</span>
         </div>
         <p>{{BUSINESS_MODEL_TEXT}}</p>
 
-        <div class="flow-canvas" data-prov="fact">
-          <div class="flow-track">
-            <div class="flow-node">
-              <div class="flow-step mono">01 · Touchpoint</div>
-              <div class="flow-title">{{VALUE_CHAIN_1}}</div>
-              <div class="flow-desc">{{VALUE_CHAIN_1_SUB}}</div>
-            </div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-node is-core">
-              <div class="flow-step mono">02 · Core Platform</div>
-              <div class="flow-title">{{VALUE_CHAIN_2}}</div>
-              <div class="flow-desc">{{VALUE_CHAIN_2_SUB}}</div>
-            </div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-node is-revenue">
-              <div class="flow-step mono">03 · Monetization</div>
-              <div class="flow-title">{{VALUE_CHAIN_3}}</div>
-              <div class="flow-desc">{{VALUE_CHAIN_3_SUB}}</div>
-            </div>
+        <!-- Fig 01: 2D Ecosystem / Business Architecture Flywheel SVG -->
+        <div class="diagram-card" id="sub-flywheel" data-prov="fact">
+          <div class="diagram-caption">
+            <span>Fig 01. {{COMPANY_NAME}} エコシステム＆収益アーキテクチャ図 <span class="prov is-fact">📌 事実</span></span>
+            <span class="pill pill-accent">{{ECOSYSTEM_BADGE_LABEL}}</span>
+          </div>
+          <div class="svg-chart-box">
+            <svg viewBox="0 0 720 250" style="min-width:600px;" role="img" aria-label="事業エコシステム構造図">
+              <defs>
+                <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+                </marker>
+                <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/>
+                </marker>
+                <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)"/>
+                </marker>
+              </defs>
+
+              <text x="95" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-muted)">① 顧客接点・流入チャネル</text>
+              <text x="355" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-fg)">② コア基盤（競争優位の核）</text>
+              <text x="615" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">③ マネタイズ・収益源</text>
+
+              <rect x="14" y="30" width="164" height="46" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="96" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{CHANNEL_1_TITLE}}</text>
+              <text x="96" y="66" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">{{CHANNEL_1_SUB}}</text>
+
+              <rect x="14" y="88" width="164" height="46" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="96" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{CHANNEL_2_TITLE}}</text>
+              <text x="96" y="124" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">{{CHANNEL_2_SUB}}</text>
+
+              <rect x="14" y="146" width="164" height="46" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="96" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{CHANNEL_3_TITLE}}</text>
+              <text x="96" y="182" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">{{CHANNEL_3_SUB}}</text>
+
+              <rect x="236" y="36" width="238" height="150" rx="14" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+              <text x="355" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-fg)">{{CORE_PLATFORM_TITLE}}</text>
+              <text x="355" y="80" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">{{CORE_PLATFORM_KPI}}</text>
+              <rect x="256" y="94" width="198" height="76" rx="9" fill="var(--surface)" stroke="var(--accent-border)" stroke-width="1.5"/>
+              <text x="355" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{CORE_MOAT_TITLE}}</text>
+              <text x="355" y="137" text-anchor="middle" font-size="11" fill="var(--fg-secondary)">{{CORE_MOAT_SUB_1}}</text>
+              <text x="355" y="155" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">{{CORE_MOAT_SUB_2}}</text>
+
+              <rect x="526" y="30" width="180" height="46" rx="8" fill="var(--emerald-bg)" stroke="var(--emerald-border)" stroke-width="1.5"/>
+              <text x="616" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-fg)">{{MONETIZE_1_TITLE}}</text>
+              <text x="616" y="66" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">{{MONETIZE_1_SUB}}</text>
+
+              <rect x="526" y="88" width="180" height="46" rx="8" fill="var(--emerald-bg)" stroke="var(--emerald-border)" stroke-width="1.5"/>
+              <text x="616" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-fg)">{{MONETIZE_2_TITLE}}</text>
+              <text x="616" y="124" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">{{MONETIZE_2_SUB}}</text>
+
+              <rect x="526" y="146" width="180" height="46" rx="8" fill="var(--emerald-bg)" stroke="var(--emerald-border)" stroke-width="1.5"/>
+              <text x="616" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-fg)">{{MONETIZE_3_TITLE}}</text>
+              <text x="616" y="182" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">{{MONETIZE_3_SUB}}</text>
+
+              <path d="M 178 53 L 230 82" fill="none" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#arrow-accent)"/>
+              <line x1="178" y1="111" x2="230" y2="111" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#arrow-accent)"/>
+              <path d="M 178 169 L 230 140" fill="none" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#arrow-accent)"/>
+
+              <path d="M 474 85 L 520 55" fill="none" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+              <line x1="474" y1="111" x2="520" y2="111" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+              <path d="M 474 137 L 520 167" fill="none" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+
+              <path d="M 616 194 L 616 226 L 96 226 L 96 198" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-amber)"/>
+              <rect x="225" y="211" width="265" height="26" rx="13" fill="var(--amber-bg)" stroke="var(--amber-border)"/>
+              <text x="357" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">🔄 {{REINVEST_LOOP_LABEL}}</text>
+            </svg>
           </div>
         </div>
 
-        <h3 id="sub-revenue-mix">売上・収益構成比 <span class="prov is-fact">📌 事実</span></h3>
-        <div class="chart-grid">
+        <!-- Fig 02: 3 SVG Donut Ring Charts -->
+        <h3 id="sub-donuts">Fig 02. 収益構造の3大構成比（{{FISCAL_PERIOD}}） <span class="prov is-fact">📌 事実</span></h3>
+        <div class="chart-grid-3">
           <div class="card" data-prov="fact">
             <div class="stat-label">事業セグメント構成比</div>
-            <div class="stack-bar">
-              <div class="stack-seg" style="width:{{SEG_1_PCT}}%;background:var(--accent);"></div>
-              <div class="stack-seg" style="width:{{SEG_2_PCT}}%;background:var(--emerald);"></div>
-            </div>
-            <div class="stack-legend">
-              <span><i class="legend-dot" style="background:var(--accent);"></i>{{SEG_1_NAME}} ({{SEG_1_PCT}}%)</span>
-              <span><i class="legend-dot" style="background:var(--emerald);"></i>{{SEG_2_NAME}} ({{SEG_2_PCT}}%)</span>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 42 42" role="img" aria-label="事業セグメント構成比">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--emerald)" stroke-width="5.5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-dasharray="{{SEG_1_PCT}} {{SEG_2_PCT}}" stroke-dashoffset="25"/>
+                <text x="21" y="20.5" text-anchor="middle" font-size="7" font-weight="700" fill="var(--fg)">{{SEG_1_PCT}}%</text>
+                <text x="21" y="26.5" text-anchor="middle" font-size="4.4" fill="var(--fg-muted)">{{SEG_1_SHORT}}</text>
+              </svg>
+              <div class="stack-legend" style="flex-direction:column;gap:.38rem;margin:0;">
+                <span><i class="legend-dot" style="background:var(--accent);"></i>{{SEG_1_NAME}} ({{SEG_1_PCT}}%)</span>
+                <span><i class="legend-dot" style="background:var(--emerald);"></i>{{SEG_2_NAME}} ({{SEG_2_PCT}}%)</span>
+              </div>
             </div>
           </div>
+
           <div class="card" data-prov="fact">
             <div class="stat-label">{{MIX_2_TITLE}}</div>
-            <div class="stack-bar">
-              <div class="stack-seg" style="width:{{MIX_2_A_PCT}}%;background:var(--sky);"></div>
-              <div class="stack-seg" style="width:{{MIX_2_B_PCT}}%;background:var(--border-strong);"></div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 42 42" role="img" aria-label="{{MIX_2_TITLE}}">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--surface-subtle)" stroke-width="5.5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--sky)" stroke-width="5.5" stroke-dasharray="{{MIX_2_A_PCT}} {{MIX_2_B_PCT}}" stroke-dashoffset="25"/>
+                <text x="21" y="20.5" text-anchor="middle" font-size="7" font-weight="700" fill="var(--fg)">{{MIX_2_A_PCT}}%</text>
+                <text x="21" y="26.5" text-anchor="middle" font-size="4.4" fill="var(--fg-muted)">{{MIX_2_SHORT}}</text>
+              </svg>
+              <div class="stack-legend" style="flex-direction:column;gap:.38rem;margin:0;">
+                <span><i class="legend-dot" style="background:var(--sky);"></i>{{MIX_2_A_LABEL}} ({{MIX_2_A_PCT}}%)</span>
+                <span><i class="legend-dot" style="background:var(--border-strong);"></i>{{MIX_2_B_LABEL}} ({{MIX_2_B_PCT}}%)</span>
+              </div>
             </div>
-            <div class="stack-legend">
-              <span><i class="legend-dot" style="background:var(--sky);"></i>{{MIX_2_A_LABEL}} ({{MIX_2_A_PCT}}%)</span>
-              <span><i class="legend-dot" style="background:var(--border-strong);"></i>{{MIX_2_B_LABEL}} ({{MIX_2_B_PCT}}%)</span>
+          </div>
+
+          <div class="card" data-prov="fact">
+            <div class="stat-label">{{MIX_3_TITLE}}</div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 42 42" role="img" aria-label="{{MIX_3_TITLE}}">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--surface-subtle)" stroke-width="5.5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--emerald)" stroke-width="5.5" stroke-dasharray="{{MIX_3_A_PCT}} {{MIX_3_B_PCT}}" stroke-dashoffset="25"/>
+                <text x="21" y="20.5" text-anchor="middle" font-size="7" font-weight="700" fill="var(--fg)">{{MIX_3_A_PCT}}%</text>
+                <text x="21" y="26.5" text-anchor="middle" font-size="4.4" fill="var(--fg-muted)">{{MIX_3_SHORT}}</text>
+              </svg>
+              <div class="stack-legend" style="flex-direction:column;gap:.38rem;margin:0;">
+                <span><i class="legend-dot" style="background:var(--emerald);"></i>{{MIX_3_A_LABEL}} ({{MIX_3_A_PCT}}%)</span>
+                <span><i class="legend-dot" style="background:var(--border-strong);"></i>{{MIX_3_B_LABEL}} ({{MIX_3_B_PCT}}%)</span>
+              </div>
             </div>
           </div>
         </div>
@@ -905,14 +1006,14 @@
         </div>
       </section>
 
-      <!-- 02 Financials -->
+      <!-- 02 Financials (Fig 03: Combo Bar+Line SVG + Fig 04: Growth Bridge & Product Comparison Bars) -->
       <section class="sec-block" id="sec-financials">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">02</span>
             <h2>業績推移と成長ドライバー</h2>
           </div>
-          <span class="sec-sub">公開決算ファクト（グラフ／数値表切替）</span>
+          <span class="sec-sub">売上・利益率コンボ図と主力事業／製品の牽引比較</span>
         </div>
 
         <div class="banner is-fact" data-prov="fact">
@@ -923,18 +1024,69 @@
           </div>
         </div>
 
-        <div class="tab-group" data-tabs>
+        <div class="tab-group" data-tabs id="sub-combo-chart">
           <div class="tab-bar" role="tablist">
-            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="fin-chart">ビジュアル推移チャート</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="fin-chart">Fig 03. 売上×営業利益率コンボ図</button>
             <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="fin-table">決算詳細テーブル</button>
           </div>
 
+          <!-- Fig 03: Revenue/Profit Bars + Margin Trend Line Combo SVG -->
           <div class="tab-panel is-active" id="fin-chart" role="tabpanel">
-            <div class="print-tab-title">業績ビジュアル推移</div>
+            <div class="print-tab-title">Fig 03. 売上高・営業利益・営業利益率コンボチャート</div>
             <div class="card" data-prov="fact">
-              <div class="stat-label">売上高・営業利益の推移（インラインSVGチャート） <span class="prov is-fact">📌 事実</span></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.4rem;">
+                <span class="stat-label" style="margin:0;">棒：売上高・営業利益 ／ 折れ線：営業利益率（%） <span class="prov is-fact">📌 事実</span></span>
+                <div class="stack-legend" style="margin:0;">
+                  <span><i class="legend-dot" style="background:var(--accent);"></i>売上高</span>
+                  <span><i class="legend-dot" style="background:var(--emerald);"></i>営業利益</span>
+                  <span><i class="legend-dot" style="background:var(--amber);"></i>営業利益率トレンド</span>
+                </div>
+              </div>
               <div class="svg-chart-box">
-                {{INLINE_SVG_FINANCIAL_CHART}}
+                <svg viewBox="0 0 680 240" style="min-width:560px;" role="img" aria-label="売上高・営業利益・利益率コンボチャート">
+                  <line x1="48" y1="38" x2="646" y2="38" stroke="var(--border)" stroke-dasharray="3 3"/>
+                  <line x1="48" y1="88" x2="646" y2="88" stroke="var(--border)" stroke-dasharray="3 3"/>
+                  <line x1="48" y1="138" x2="646" y2="138" stroke="var(--border)" stroke-dasharray="3 3"/>
+                  <line x1="48" y1="188" x2="646" y2="188" stroke="var(--border-strong)" stroke-width="1.2"/>
+
+                  <text x="40" y="42" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">{{Y_AXIS_TOP}}</text>
+                  <text x="40" y="92" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">{{Y_AXIS_MID}}</text>
+                  <text x="40" y="142" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">{{Y_AXIS_LOW}}</text>
+                  <text x="40" y="192" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">0</text>
+
+                  <rect x="108" y="108" width="44" height="80" rx="4" fill="var(--accent)" opacity="0.78"/>
+                  <rect x="156" y="168" width="44" height="20" rx="4" fill="var(--emerald)"/>
+                  <text x="130" y="102" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--fg)">{{FY_1_REV}}</text>
+                  <text x="178" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--emerald-fg)">{{FY_1_OP}}</text>
+
+                  <rect x="298" y="56" width="44" height="132" rx="4" fill="var(--accent)"/>
+                  <rect x="346" y="158" width="44" height="30" rx="4" fill="var(--emerald)"/>
+                  <text x="320" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{FY_2_REV}}</text>
+                  <text x="368" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">{{FY_2_OP}}</text>
+
+                  <rect x="488" y="46" width="44" height="142" rx="4" fill="var(--accent)" opacity="0.55" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 2"/>
+                  <rect x="536" y="152" width="44" height="36" rx="4" fill="var(--emerald)" opacity="0.78" stroke="var(--emerald)" stroke-width="1.5"/>
+                  <text x="510" y="39" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--fg)">{{FY_3_REV}}</text>
+                  <text x="558" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">{{FY_3_OP}}</text>
+
+                  <polyline points="154,78 344,64 534,54" fill="none" stroke="var(--amber)" stroke-width="2.5"/>
+                  <circle cx="154" cy="78" r="4.5" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.5"/>
+                  <circle cx="344" cy="64" r="5" fill="var(--amber)"/>
+                  <circle cx="534" cy="54" r="4.5" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.5"/>
+
+                  <rect x="120" y="54" width="68" height="18" rx="4" fill="var(--amber-bg)" stroke="var(--amber-border)"/>
+                  <text x="154" y="67" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">{{FY_1_MARGIN}}</text>
+
+                  <rect x="310" y="39" width="68" height="18" rx="4" fill="var(--amber-bg)" stroke="var(--amber)"/>
+                  <text x="344" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">{{FY_2_MARGIN}}</text>
+
+                  <rect x="500" y="30" width="68" height="18" rx="4" fill="var(--amber-bg)" stroke="var(--amber-border)"/>
+                  <text x="534" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">{{FY_3_MARGIN}}</text>
+
+                  <text x="154" y="212" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg-secondary)">{{FY_1_LABEL}}</text>
+                  <text x="344" y="212" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg-secondary)">{{FY_2_LABEL}}</text>
+                  <text x="534" y="212" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg-secondary)">{{FY_3_LABEL}}</text>
+                </svg>
               </div>
             </div>
           </div>
@@ -966,55 +1118,148 @@
             </div>
           </div>
         </div>
+
+        <!-- Fig 04: Always-visible Growth Bridge SVG & Key Business/Product Horizontal Bars -->
+        <h3 id="sub-gen-bridge">Fig 04. 成長ドライバー構造比較と主力事業・製品実績 <span class="prov is-fact">📌 事実</span></h3>
+        <div class="viz-split">
+          <div class="card" data-prov="fact">
+            <div class="stat-label">{{BRIDGE_CHART_TITLE}}</div>
+            <div class="svg-chart-box">
+              <svg viewBox="0 0 340 185" style="min-width:280px;" role="img" aria-label="成長ドライバー前後比較">
+                <text x="12" y="26" font-size="11.5" font-weight="600" fill="var(--fg-muted)">{{BRIDGE_PREV_LABEL}}</text>
+                <rect x="12" y="34" width="110" height="28" rx="5" fill="var(--accent)" opacity="0.65"/>
+                <rect x="124" y="34" width="176" height="28" rx="5" fill="var(--emerald)" opacity="0.6"/>
+                <text x="67" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">{{BRIDGE_PREV_A}}</text>
+                <text x="212" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">{{BRIDGE_PREV_B}}</text>
+
+                <text x="12" y="92" font-size="11.5" font-weight="700" fill="var(--fg)">{{BRIDGE_CURR_LABEL}}</text>
+                <rect x="12" y="100" width="142" height="32" rx="5" fill="var(--accent)"/>
+                <rect x="156" y="100" width="172" height="32" rx="5" fill="var(--emerald)"/>
+                <text x="83" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">{{BRIDGE_CURR_A}}</text>
+                <text x="242" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">{{BRIDGE_CURR_B}}</text>
+
+                <rect x="12" y="146" width="316" height="30" rx="6" fill="var(--surface-subtle)"/>
+                <text x="170" y="165" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg-secondary)">{{BRIDGE_TAKEAWAY}}</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card" data-prov="fact">
+            <div class="stat-label">{{PRODUCT_BARS_TITLE}}</div>
+            <div class="bar-compare">
+              <div class="bar-row">
+                <span>{{PROD_1_NAME}}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:{{PROD_1_PCT}}%;background:var(--accent);"></div></div>
+                <span class="bar-val mono">{{PROD_1_VAL}}</span>
+              </div>
+              <div class="bar-row">
+                <span>{{PROD_2_NAME}}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:{{PROD_2_PCT}}%;background:var(--accent);"></div></div>
+                <span class="bar-val mono">{{PROD_2_VAL}}</span>
+              </div>
+              <div class="bar-row">
+                <span>{{PROD_3_NAME}}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:{{PROD_3_PCT}}%;background:var(--emerald);"></div></div>
+                <span class="bar-val mono">{{PROD_3_VAL}}</span>
+              </div>
+              <div class="bar-row">
+                <span>{{PROD_4_NAME}}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:{{PROD_4_PCT}}%;background:var(--sky);"></div></div>
+                <span class="bar-val mono">{{PROD_4_VAL}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- 03 Competition & SWOT -->
+      <!-- 03 Competition & SWOT (Fig 05: 2-Axis Positioning Map + Fig 06: 5-Axis Radar Chart) -->
       <section class="sec-block" id="sec-competition">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">03</span>
             <h2>競合ポジショニングとSWOT分析</h2>
           </div>
-          <span class="sec-sub">2軸ポジショニングマップ ＆ 5軸レーダー比較</span>
+          <span class="sec-sub">2軸ポジショニングマップ ＆ 5軸レーダー（AIによる定性相対評価を明示）</span>
         </div>
 
-        <div class="viz-split">
+        <div class="viz-split" id="sub-pos-radar">
+          <!-- Fig 05: 2-Axis Positioning Bubble Map SVG -->
           <div class="card" data-prov="ai">
-            <div class="stat-label">市場ポジショニングマップ <span class="prov is-ai">🤖 AI推測（相対座標）</span></div>
-            <div class="svg-chart-box" style="min-width:0;">
-              {{INLINE_SVG_POSITIONING_MAP}}
+            <div class="diagram-caption" style="margin-bottom:.35rem;">
+              <span>Fig 05. 2軸ポジショニングマップ <span class="prov is-ai">🤖 AI推測（相対座標）</span></span>
+            </div>
+            <div class="svg-chart-box">
+              <svg viewBox="0 0 360 250" style="min-width:300px;" role="img" aria-label="市場2軸ポジショニングマップ">
+                <rect x="184" y="22" width="156" height="98" rx="8" fill="var(--emerald-bg)" stroke="var(--emerald-border)" stroke-dasharray="4 3"/>
+                <text x="262" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-fg)">{{POS_WINNING_ZONE_LABEL}}</text>
+
+                <line x1="24" y1="124" x2="340" y2="124" stroke="var(--border-strong)" stroke-width="1.4"/>
+                <line x1="182" y1="20" x2="182" y2="228" stroke="var(--border-strong)" stroke-width="1.4"/>
+
+                <text x="182" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg-secondary)">▲ {{POS_AXIS_TOP}}</text>
+                <text x="182" y="244" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--fg-muted)">▼ {{POS_AXIS_BOTTOM}}</text>
+                <text x="26" y="118" text-anchor="start" font-size="10" font-weight="600" fill="var(--fg-muted)">◀ {{POS_AXIS_LEFT}}</text>
+                <text x="338" y="118" text-anchor="end" font-size="10" font-weight="600" fill="var(--fg-muted)">{{POS_AXIS_RIGHT}} ▶</text>
+
+                <circle cx="276" cy="74" r="24" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)" stroke-width="2"/>
+                <circle cx="276" cy="74" r="6.5" fill="var(--accent)"/>
+                <text x="276" y="63" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{COMPANY_SHORT_NAME}}</text>
+                <text x="276" y="90" text-anchor="middle" font-size="9.5" fill="var(--fg-secondary)">{{POS_SELF_NOTE}}</text>
+
+                <circle cx="110" cy="152" r="20" fill="var(--sky)" fill-opacity="0.18" stroke="var(--sky)" stroke-width="1.6"/>
+                <text x="110" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">{{COMPETITOR_1}}</text>
+                <text x="110" y="164" text-anchor="middle" font-size="9.5" fill="var(--fg-muted)">{{POS_COMP1_NOTE}}</text>
+
+                <circle cx="122" cy="200" r="18" fill="var(--amber)" fill-opacity="0.18" stroke="var(--amber)" stroke-width="1.6"/>
+                <text x="122" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">{{COMPETITOR_2}}</text>
+                <text x="122" y="211" text-anchor="middle" font-size="9.5" fill="var(--fg-muted)">{{POS_COMP2_NOTE}}</text>
+              </svg>
             </div>
           </div>
+
+          <!-- Fig 06: 5-Axis Capability Pentagon Radar SVG -->
           <div class="card" data-prov="ai">
-            <div class="stat-label">競合5軸ケイパビリティ比較 <span class="prov is-ai">🤖 AI推測（定性採点）</span></div>
-            <div class="svg-chart-box" style="min-width:0;">
-              {{INLINE_SVG_RADAR_CHART}}
+            <div class="diagram-caption" style="margin-bottom:.35rem;">
+              <span>Fig 06. 5軸ケイパビリティ比較 <span class="prov is-ai">🤖 AI推測（定性採点）</span></span>
+              <span class="stack-legend" style="gap:.55rem;font-size:.72rem;margin:0;">
+                <span><i class="legend-dot" style="background:var(--accent);"></i>{{COMPANY_SHORT_NAME}}</span>
+                <span><i class="legend-dot" style="background:var(--sky);"></i>{{COMPETITOR_1}}</span>
+                <span><i class="legend-dot" style="background:var(--amber);"></i>{{COMPETITOR_2}}</span>
+              </span>
+            </div>
+            <div class="svg-chart-box">
+              <svg viewBox="0 0 360 250" style="min-width:300px;" role="img" aria-label="競合3社5軸レーダーチャート">
+                <polygon points="180,50 254.2,103.9 225.9,191.1 134.1,191.1 105.8,103.9" fill="var(--surface-subtle)" fill-opacity="0.45" stroke="var(--border-strong)" stroke-width="1"/>
+                <polygon points="180,76 229.5,111.9 210.6,170.1 149.4,170.1 130.5,111.9" fill="none" stroke="var(--border)" stroke-dasharray="3 2"/>
+                <polygon points="180,102 204.7,120.0 195.3,149.0 164.7,149.0 155.3,120.0" fill="none" stroke="var(--border)" stroke-dasharray="2 2"/>
+
+                <line x1="180" y1="128" x2="180" y2="50" stroke="var(--border)"/>
+                <line x1="180" y1="128" x2="254.2" y2="103.9" stroke="var(--border)"/>
+                <line x1="180" y1="128" x2="225.9" y2="191.1" stroke="var(--border)"/>
+                <line x1="180" y1="128" x2="134.1" y2="191.1" stroke="var(--border)"/>
+                <line x1="180" y1="128" x2="105.8" y2="103.9" stroke="var(--border)"/>
+
+                <polygon points="{{RADAR_COMP2_POINTS}}" fill="var(--amber)" fill-opacity="0.1" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="4 2"/>
+                <polygon points="{{RADAR_COMP1_POINTS}}" fill="var(--sky)" fill-opacity="0.12" stroke="var(--sky)" stroke-width="1.7"/>
+                <polygon points="{{RADAR_SELF_POINTS}}" fill="var(--accent)" fill-opacity="0.24" stroke="var(--accent)" stroke-width="2.4"/>
+
+                <text x="180" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">{{RADAR_AXIS_1}}</text>
+                <text x="262" y="102" text-anchor="start" font-size="10.5" font-weight="700" fill="var(--fg)">{{RADAR_AXIS_2}}</text>
+                <text x="234" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">{{RADAR_AXIS_3}}</text>
+                <text x="122" y="208" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--fg-secondary)">{{RADAR_AXIS_4}}</text>
+                <text x="98" y="102" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--fg-secondary)">{{RADAR_AXIS_5}}</text>
+              </svg>
             </div>
           </div>
         </div>
 
         <div class="tab-group" data-tabs>
           <div class="tab-bar" role="tablist">
-            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="comp-matrix">主要競合比較</button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="comp-swot">SWOT 4象限</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="comp-swot">SWOT 4象限マトリクス</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="comp-matrix">主要競合比較表</button>
           </div>
 
-          <div class="tab-panel is-active" id="comp-matrix" role="tabpanel">
-            <div class="print-tab-title">主要競合比較</div>
-            <div class="table-card">
-              <table>
-                <thead>
-                  <tr><th>比較軸</th><th>{{COMPANY_NAME}}</th><th>{{COMPETITOR_1}}</th><th>{{COMPETITOR_2}}</th><th>情報根拠</th></tr>
-                </thead>
-                <tbody>
-                  <tr data-prov="ai"><td><strong>競争軸・強み比較</strong></td><td>{{COMP_POS_SELF}}</td><td>{{COMP_POS_1}}</td><td>{{COMP_POS_2}}</td><td><span class="prov is-ai">🤖 AI推測</span></td></tr>
-                  <tr data-prov="fact"><td><strong>主要顧客・公開規模</strong></td><td>{{COMP_SEG_SELF}}</td><td>{{COMP_SEG_1}}</td><td>{{COMP_SEG_2}}</td><td><span class="prov is-fact">📌 事実</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="tab-panel" id="comp-swot" role="tabpanel">
+          <div class="tab-panel is-active" id="comp-swot" role="tabpanel">
             <div class="print-tab-title">SWOT 4象限分析</div>
             <div class="split-2">
               <div class="split-card" data-prov="fact">
@@ -1035,52 +1280,176 @@
               </div>
             </div>
           </div>
+
+          <div class="tab-panel" id="comp-matrix" role="tabpanel">
+            <div class="print-tab-title">主要競合比較表</div>
+            <div class="table-card">
+              <table>
+                <thead>
+                  <tr><th>比較軸</th><th>{{COMPANY_NAME}}</th><th>{{COMPETITOR_1}}</th><th>{{COMPETITOR_2}}</th><th>情報根拠</th></tr>
+                </thead>
+                <tbody>
+                  <tr data-prov="ai"><td><strong>競争軸・強み比較</strong></td><td>{{COMP_POS_SELF}}</td><td>{{COMP_POS_1}}</td><td>{{COMP_POS_2}}</td><td><span class="prov is-ai">🤖 AI推測</span></td></tr>
+                  <tr data-prov="fact"><td><strong>主要顧客・公開規模</strong></td><td>{{COMP_SEG_SELF}}</td><td>{{COMP_SEG_1}}</td><td>{{COMP_SEG_2}}</td><td><span class="prov is-fact">📌 事実</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- 04 Strategic Timeline -->
+      <!-- 04 Strategic Roadmap (Fig 07: 3-Lane Synchronized Strategic Roadmap SVG + Chronological Feed) -->
       <section class="sec-block" id="sec-moves">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">04</span>
-            <h2>注目動向・戦略タイムライン</h2>
+            <h2>注目動向・3軸連動ロードマップ</h2>
           </div>
-          <span class="sec-sub">過去12〜24か月の重要アクション（公開事実）</span>
+          <span class="sec-sub">主力事業 × 新規展開・提携 × 財務・投資がどう連動しているか</span>
         </div>
 
-        <div class="feed" data-prov="fact">
-          <div class="feed-item">
-            <div class="feed-date mono">{{NEWS_1_DATE}}</div>
-            <div>
-              <div class="feed-title">{{NEWS_1_TITLE}} <span class="prov is-fact">📌 事実</span></div>
-              <p class="feed-desc">{{NEWS_1_DESC}}</p>
-            </div>
+        <div class="diagram-card" id="sub-roadmap-svg" data-prov="fact">
+          <div class="diagram-caption">
+            <span>Fig 07. 事業・投資・収益フェーズの3軸連動ロードマップ <span class="prov is-fact">📌 事実（公開実績・公表計画）</span></span>
+            <span class="pill pill-sky">{{ROADMAP_BADGE_LABEL}}</span>
           </div>
-          <div class="feed-item">
-            <div class="feed-date mono">{{NEWS_2_DATE}}</div>
-            <div>
-              <div class="feed-title">{{NEWS_2_TITLE}} <span class="prov is-fact">📌 事実</span></div>
-              <p class="feed-desc">{{NEWS_2_DESC}}</p>
-            </div>
+          <div class="svg-chart-box">
+            <svg viewBox="0 0 700 215" style="min-width:580px;" role="img" aria-label="3軸連動戦略ロードマップ">
+              <rect x="115" y="8" width="185" height="22" rx="4" fill="var(--surface-subtle)"/>
+              <text x="207" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-secondary)">{{PERIOD_1_LABEL}}</text>
+              <rect x="308" y="8" width="210" height="22" rx="4" fill="var(--surface-subtle)"/>
+              <text x="413" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-secondary)">{{PERIOD_2_LABEL}}</text>
+              <rect x="526" y="8" width="162" height="22" rx="4" fill="var(--accent-bg)"/>
+              <text x="607" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-fg)">{{PERIOD_3_LABEL}}</text>
+
+              <text x="104" y="68" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--accent-fg)">{{LANE_1_NAME}}</text>
+              <line x1="115" y1="64" x2="688" y2="64" stroke="var(--border)" stroke-width="2"/>
+              <rect x="124" y="44" width="168" height="40" rx="7" fill="var(--accent-bg)" stroke="var(--accent)"/>
+              <text x="208" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-fg)">{{L1_P1_TITLE}}</text>
+              <text x="208" y="76" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L1_P1_SUB}}</text>
+              <rect x="316" y="44" width="194" height="40" rx="7" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.5"/>
+              <text x="413" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">{{L1_P2_TITLE}}</text>
+              <text x="413" y="76" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L1_P2_SUB}}</text>
+              <rect x="534" y="44" width="148" height="40" rx="7" fill="var(--surface)" stroke="var(--accent)" stroke-dasharray="4 2"/>
+              <text x="608" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">{{L1_P3_TITLE}}</text>
+              <text x="608" y="76" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{L1_P3_SUB}}</text>
+
+              <text x="104" y="128" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">{{LANE_2_NAME}}</text>
+              <line x1="115" y1="124" x2="688" y2="124" stroke="var(--border)" stroke-width="2"/>
+              <rect x="124" y="104" width="168" height="40" rx="7" fill="var(--surface)" stroke="var(--emerald)"/>
+              <text x="208" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">{{L2_P1_TITLE}}</text>
+              <text x="208" y="136" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L2_P1_SUB}}</text>
+              <rect x="316" y="104" width="194" height="40" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
+              <text x="413" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">{{L2_P2_TITLE}}</text>
+              <text x="413" y="136" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L2_P2_SUB}}</text>
+              <rect x="534" y="104" width="148" height="40" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-dasharray="4 2"/>
+              <text x="608" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">{{L2_P3_TITLE}}</text>
+              <text x="608" y="136" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L2_P3_SUB}}</text>
+
+              <text x="104" y="186" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--amber-fg)">{{LANE_3_NAME}}</text>
+              <line x1="115" y1="182" x2="688" y2="182" stroke="var(--border)" stroke-width="2"/>
+              <rect x="124" y="164" width="168" height="36" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="208" y="186" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--fg-secondary)">{{L3_P1_TITLE}}</text>
+              <rect x="316" y="164" width="194" height="36" rx="7" fill="var(--amber-bg)" stroke="var(--amber-border)"/>
+              <text x="413" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--amber-fg)">{{L3_P2_TITLE}}</text>
+              <rect x="534" y="164" width="148" height="36" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="608" y="186" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--fg-secondary)">{{L3_P3_TITLE}}</text>
+            </svg>
           </div>
         </div>
+
+        <details class="fold" data-prov="fact">
+          <summary>
+            <span>時系列ニュース詳細リスト（出典付き）を開く <span class="prov is-fact">📌 事実</span></span>
+            <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="fold-content" style="padding:0;">
+            <div class="feed" style="margin:0;border:none;border-radius:0;">
+              <div class="feed-item">
+                <div class="feed-date mono">{{NEWS_1_DATE}}</div>
+                <div>
+                  <div class="feed-title">{{NEWS_1_TITLE}} <span class="prov is-fact">📌 事実</span></div>
+                  <p class="feed-desc">{{NEWS_1_DESC}}</p>
+                </div>
+              </div>
+              <div class="feed-item">
+                <div class="feed-date mono">{{NEWS_2_DATE}}</div>
+                <div>
+                  <div class="feed-title">{{NEWS_2_TITLE}} <span class="prov is-fact">📌 事実</span></div>
+                  <p class="feed-desc">{{NEWS_2_DESC}}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
       </section>
 
-      <!-- 05 Purpose-Specific Hypotheses -->
+      <!-- 05 Purpose-Specific Hypotheses (Fig 08: Value Driver Causal Tree SVG) -->
       <section class="sec-block" id="sec-insights">
         <div class="sec-header">
           <div class="sec-title-wrap">
             <span class="sec-num mono">05</span>
             <h2>{{PURPOSE_SECTION_TITLE}}</h2>
           </div>
-          <span class="sec-sub">公開事実からAIが導出した考察・仮説</span>
+          <span class="sec-sub">公開事実（📌）からAIが導出した仮説（🤖）と観測KPI</span>
         </div>
 
         <div class="banner is-hypo" data-prov="ai">
           <span class="banner-tag mono">🤖 AI Inference</span>
           <div class="banner-body">
-            <strong>事実（📌）からAIが推測した仮説（🤖）</strong>
+            <strong>公開事実（📌）とAI推測（🤖）の切り分け</strong>
             <p>{{PURPOSE_HYPOTHESIS_SUMMARY}}</p>
+          </div>
+        </div>
+
+        <!-- Fig 08: Value Driver Causal Tree SVG -->
+        <div class="diagram-card" id="sub-causal-tree" data-prov="ai">
+          <div class="diagram-caption">
+            <span>Fig 08. バリュードライバー因果ツリー <span class="prov is-ai">🤖 AI推測（中央列の因果推論）</span></span>
+          </div>
+          <div class="svg-chart-box">
+            <svg viewBox="0 0 700 210" style="min-width:580px;" role="img" aria-label="バリュードライバー因果ツリー">
+              <defs>
+                <marker id="arr-tree" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--fg-muted)"/>
+                </marker>
+              </defs>
+              <rect x="12" y="14" width="196" height="50" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald-border)"/>
+              <text x="110" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">📌 事実: {{CAUSAL_1_FACT_TITLE}}</text>
+              <text x="110" y="51" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_1_FACT_SUB}}</text>
+              <line x1="208" y1="39" x2="244" y2="39" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="248" y="14" width="220" height="50" rx="7" fill="var(--amber-bg)" stroke="var(--amber)" stroke-dasharray="4 2" stroke-width="1.5"/>
+              <text x="358" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">🤖 AI推測1: {{CAUSAL_1_HYPO_TITLE}}</text>
+              <text x="358" y="51" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_1_HYPO_SUB}}</text>
+              <line x1="468" y1="39" x2="504" y2="39" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="508" y="14" width="180" height="50" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="598" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">🎯 検証: {{CAUSAL_1_KPI_TITLE}}</text>
+              <text x="598" y="51" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{CAUSAL_1_KPI_SUB}}</text>
+
+              <rect x="12" y="80" width="196" height="50" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald-border)"/>
+              <text x="110" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">📌 事実: {{CAUSAL_2_FACT_TITLE}}</text>
+              <text x="110" y="117" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_2_FACT_SUB}}</text>
+              <line x1="208" y1="105" x2="244" y2="105" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="248" y="80" width="220" height="50" rx="7" fill="var(--amber-bg)" stroke="var(--amber)" stroke-dasharray="4 2" stroke-width="1.5"/>
+              <text x="358" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">🤖 AI推測2: {{CAUSAL_2_HYPO_TITLE}}</text>
+              <text x="358" y="117" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_2_HYPO_SUB}}</text>
+              <line x1="468" y1="105" x2="504" y2="105" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="508" y="80" width="180" height="50" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="598" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">🎯 検証: {{CAUSAL_2_KPI_TITLE}}</text>
+              <text x="598" y="117" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{CAUSAL_2_KPI_SUB}}</text>
+
+              <rect x="12" y="146" width="196" height="50" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald-border)"/>
+              <text x="110" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">📌 事実: {{CAUSAL_3_FACT_TITLE}}</text>
+              <text x="110" y="183" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_3_FACT_SUB}}</text>
+              <line x1="208" y1="171" x2="244" y2="171" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="248" y="146" width="220" height="50" rx="7" fill="var(--amber-bg)" stroke="var(--amber)" stroke-dasharray="4 2" stroke-width="1.5"/>
+              <text x="358" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">🤖 AI推測3: {{CAUSAL_3_HYPO_TITLE}}</text>
+              <text x="358" y="183" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_3_HYPO_SUB}}</text>
+              <line x1="468" y1="171" x2="504" y2="171" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="508" y="146" width="180" height="50" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="598" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">🎯 検証: {{CAUSAL_3_KPI_TITLE}}</text>
+              <text x="598" y="183" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{CAUSAL_3_KPI_SUB}}</text>
+            </svg>
           </div>
         </div>
 
