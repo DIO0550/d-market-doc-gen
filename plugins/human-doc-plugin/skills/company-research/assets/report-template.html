@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light" data-sidebar="open">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{COMPANY_NAME}} — Company Research Report</title>
+<style>
+  /* ===== Design Tokens (Clean Minimal / Light & Dark, Zero Purple-on-Dark) ===== */
+  :root, html[data-theme="light"] {
+    --canvas: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --sidebar-bg: #f8fafc;
+    --fg: #0f172a;
+    --fg-secondary: #334155;
+    --fg-muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --accent-border: #bfdbfe;
+    --accent-fg: #1d4ed8;
+
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+    --emerald-border: #a7f3d0;
+    --emerald-fg: #047857;
+
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --amber-fg: #b45309;
+
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --rose-border: #fecdd3;
+    --rose-fg: #be123c;
+
+    --sky: #0284c7;
+    --sky-bg: #f0f9ff;
+    --sky-border: #bae6fd;
+    --sky-fg: #0369a1;
+  }
+
+  html[data-theme="dark"] {
+    --canvas: #09090b;
+    --surface: #121215;
+    --surface-subtle: #18181c;
+    --sidebar-bg: #0e0e11;
+    --fg: #f4f4f5;
+    --fg-secondary: #d4d4d8;
+    --fg-muted: #a1a1aa;
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+
+    --accent: #60a5fa;
+    --accent-bg: rgba(59, 130, 246, 0.14);
+    --accent-border: rgba(96, 165, 250, 0.3);
+    --accent-fg: #93c5fd;
+
+    --emerald: #34d399;
+    --emerald-bg: rgba(16, 185, 129, 0.14);
+    --emerald-border: rgba(52, 211, 153, 0.3);
+    --emerald-fg: #a7f3d0;
+
+    --amber: #fbbf24;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --amber-border: rgba(251, 191, 36, 0.3);
+    --amber-fg: #fde68a;
+
+    --rose: #fb7185;
+    --rose-bg: rgba(244, 63, 94, 0.14);
+    --rose-border: rgba(251, 113, 133, 0.3);
+    --rose-fg: #fecdd3;
+
+    --sky: #38bdf8;
+    --sky-bg: rgba(14, 165, 233, 0.14);
+    --sky-border: rgba(56, 189, 248, 0.3);
+    --sky-fg: #bae6fd;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: var(--canvas);
+    color: var(--fg);
+    line-height: 1.7;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: var(--accent-fg); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ===== Pattern A: Persistent Left Sidebar + Main Canvas Shell ===== */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  html[data-sidebar="collapsed"] .app-shell {
+    grid-template-columns: 0px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: sticky; top: 0; height: 100vh;
+    width: 256px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    transition: transform .22s ease, opacity .18s ease;
+    z-index: 50;
+  }
+  html[data-sidebar="collapsed"] .sidebar {
+    transform: translateX(-100%);
+    opacity: 0; pointer-events: none;
+  }
+
+  .sb-header {
+    padding: 1rem 1rem .8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-top-row {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    margin-bottom: .45rem;
+  }
+  .doc-badge {
+    font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: .15rem .48rem; border-radius: 5px;
+    background: var(--accent-bg); color: var(--accent-fg); border: 1px solid var(--accent-border);
+  }
+  .sb-collapse-btn {
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--fg-muted); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all .15s ease;
+  }
+  .sb-collapse-btn:hover { color: var(--fg); background: var(--surface-subtle); border-color: var(--border-strong); }
+  .sb-collapse-btn svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; fill: none; }
+  .sb-doc-title {
+    font-size: .84rem; font-weight: 700; color: var(--fg); line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  .sb-progress {
+    padding: .55rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .sb-progress-track {
+    flex: 1; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden;
+  }
+  .sb-progress-fill {
+    height: 100%; width: 0%; background: var(--accent); border-radius: 999px;
+    transition: width .1s linear;
+  }
+  .sb-progress-pct { font-size: .7rem; font-weight: 600; color: var(--fg-muted); min-width: 2.6em; text-align: right; }
+
+  .sb-nav {
+    flex: 1; overflow-y: auto; padding: .85rem .75rem;
+    scrollbar-width: thin;
+  }
+  .sb-group-label {
+    font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--fg-muted); padding: 0 .5rem; margin: .65rem 0 .3rem;
+  }
+  .sb-group-label:first-child { margin-top: 0; }
+  .sb-list { list-style: none; }
+  .sb-list > li { margin-bottom: .12rem; }
+  .sb-link {
+    display: flex; align-items: baseline; gap: .5rem;
+    padding: .42rem .55rem; border-radius: 6px;
+    font-size: .81rem; font-weight: 500; color: var(--fg-secondary);
+    text-decoration: none; transition: all .14s ease;
+  }
+  .sb-link:hover { background: var(--surface-subtle); color: var(--fg); text-decoration: none; }
+  .sb-link.is-active {
+    background: var(--accent-bg); color: var(--accent-fg); font-weight: 600;
+  }
+  .sb-num { font-size: .7rem; color: var(--fg-muted); min-width: 1.5em; }
+  .sb-link.is-active .sb-num { color: var(--accent-fg); }
+
+  .sb-sublist {
+    list-style: none; margin: .1rem 0 .3rem 1.05rem; padding-left: .65rem;
+    border-left: 1px solid var(--border);
+  }
+  .sb-sublink {
+    display: block; padding: .26rem .45rem; border-radius: 5px;
+    font-size: .75rem; color: var(--fg-muted); text-decoration: none;
+    transition: color .14s ease, background-color .14s ease;
+  }
+  .sb-sublink:hover { color: var(--fg); background: var(--surface-subtle); text-decoration: none; }
+
+  .sb-footer {
+    padding: .75rem .85rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex; flex-direction: column; gap: .45rem;
+  }
+  .sb-util-row { display: flex; gap: .4rem; }
+  .util-btn {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+    padding: .4rem .55rem; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--fg-secondary); font-size: .74rem; font-weight: 600;
+    cursor: pointer; transition: all .15s ease; white-space: nowrap;
+  }
+  .util-btn:hover { background: var(--surface-subtle); border-color: var(--border-strong); color: var(--fg); }
+  .util-btn svg { width: 13.5px; height: 13.5px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+  .reopen-btn {
+    position: fixed; top: 1rem; left: 1rem; z-index: 45;
+    display: none; align-items: center; gap: .4rem;
+    padding: .42rem .75rem; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--fg); font-size: .78rem; font-weight: 600;
+    box-shadow: var(--shadow-sm); cursor: pointer;
+  }
+  .reopen-btn:hover { background: var(--surface-subtle); }
+  .reopen-btn svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; fill: none; }
+  @media (min-width: 768px) and (max-width: 1080px) {
+    .app-shell { grid-template-columns: 224px minmax(0, 1fr); }
+    .sidebar { width: 224px; }
+    .content-wrap { padding: 2rem 1.5rem 4rem; }
+  }
+  @media (min-width: 768px) {
+    html[data-sidebar="collapsed"] .reopen-btn { display: inline-flex; }
+  }
+
+  .mobile-bar {
+    display: none; position: sticky; top: 0; z-index: 40;
+    height: 48px; padding: 0 1rem;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    align-items: center; justify-content: space-between; gap: .75rem;
+  }
+  .mobile-bar-title {
+    font-size: .84rem; font-weight: 700; color: var(--fg);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sb-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 48;
+    background: rgba(9, 9, 11, 0.45);
+  }
+
+  /* ===== Main Content Area ===== */
+  .main-pane { min-width: 0; }
+  .content-wrap {
+    max-width: 960px; margin: 0 auto;
+    padding: 2.5rem 2.25rem 5rem;
+  }
+  html[data-sidebar="collapsed"] .content-wrap { max-width: 1080px; }
+  section[id], h3[id] { scroll-margin-top: 2rem; }
+
+  /* ===== Hero Header ===== */
+  .hero { margin-bottom: 1.85rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .hero-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem;
+    margin-bottom: .75rem; font-size: .78rem; color: var(--fg-muted);
+  }
+  .hero h1 {
+    font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+    font-weight: 700; letter-spacing: -.025em; line-height: 1.28;
+    color: var(--fg); margin-bottom: .65rem;
+  }
+  .hero-lede { font-size: .98rem; color: var(--fg-secondary); max-width: 54em; line-height: 1.75; margin: 0; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+
+  /* ===== Bento Grid & Metric Cards ===== */
+  .bento-grid {
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: .95rem;
+    margin-bottom: 1.25rem;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .span-12 { grid-column: span 12; }
+  .span-6  { grid-column: span 6; }
+  .span-4  { grid-column: span 4; }
+  .span-3  { grid-column: span 3; }
+
+  .thesis-list {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .85rem; margin-top: .8rem;
+  }
+  .thesis-item {
+    padding: .85rem .95rem; border-radius: 8px;
+    background: var(--surface-subtle); border: 1px solid var(--border);
+  }
+  .thesis-label {
+    font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--accent-fg); margin-bottom: .22rem;
+  }
+  .thesis-item p { font-size: .85rem; color: var(--fg-secondary); line-height: 1.6; margin: 0; }
+
+  .stat-label { font-size: .74rem; font-weight: 500; color: var(--fg-muted); margin-bottom: .35rem; }
+  .stat-row { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+  .stat-value { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; color: var(--fg); }
+  .stat-note { font-size: .74rem; color: var(--fg-muted); margin-top: .4rem; line-height: 1.45; }
+  .meter-track { height: 5px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; margin-top: .6rem; }
+  .meter-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .meter-fill.emerald { background: var(--emerald); }
+  .meter-fill.amber { background: var(--amber); }
+  .meter-fill.sky { background: var(--sky); }
+
+  /* ===== Section Headings ===== */
+  .sec-block { margin-top: 2.75rem; }
+  .sec-header {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    padding-bottom: .6rem; margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .sec-title-wrap { display: flex; align-items: baseline; gap: .55rem; }
+  .sec-num { font-size: .78rem; font-weight: 700; color: var(--accent-fg); }
+  .sec-header h2 { font-size: 1.18rem; font-weight: 700; letter-spacing: -.015em; color: var(--fg); }
+  .sec-sub { font-size: .76rem; color: var(--fg-muted); }
+
+  h3 { font-size: .96rem; font-weight: 600; color: var(--fg); margin: 1.35rem 0 .6rem; }
+  p { margin-bottom: .85rem; color: var(--fg-secondary); }
+
+  /* ===== Semantic Pills ===== */
+  .pill {
+    display: inline-flex; align-items: center; gap: .28rem;
+    padding: .14rem .55rem; border-radius: 999px;
+    font-size: .71rem; font-weight: 600; line-height: 1.4; white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .pill-accent  { background: var(--accent-bg); color: var(--accent-fg); border-color: var(--accent-border); }
+  .pill-emerald { background: var(--emerald-bg); color: var(--emerald-fg); border-color: var(--emerald-border); }
+  .pill-amber   { background: var(--amber-bg); color: var(--amber-fg); border-color: var(--amber-border); }
+  .pill-rose    { background: var(--rose-bg); color: var(--rose-fg); border-color: var(--rose-border); }
+  .pill-sky     { background: var(--sky-bg); color: var(--sky-fg); border-color: var(--sky-border); }
+  .pill-neutral { background: var(--surface-subtle); color: var(--fg-secondary); border-color: var(--border); }
+
+  /* ===== Fact / Hypothesis / Watch Banners ===== */
+  .banner {
+    display: flex; gap: .85rem; align-items: flex-start;
+    padding: .9rem 1.1rem; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface);
+    margin: 1rem 0; font-size: .87rem;
+  }
+  .banner.is-fact  { background: var(--sky-bg); border-color: var(--sky-border); }
+  .banner.is-hypo  { background: var(--amber-bg); border-color: var(--amber-border); }
+  .banner.is-pitch { background: var(--emerald-bg); border-color: var(--emerald-border); }
+  .banner.is-risk  { background: var(--rose-bg); border-color: var(--rose-border); }
+  .banner-tag {
+    font-size: .67rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: .16rem .48rem; border-radius: 4px; flex-shrink: 0; margin-top: .1rem;
+    background: var(--surface); border: 1px solid var(--border); color: var(--fg);
+  }
+  .banner-body { flex: 1; min-width: 0; }
+  .banner-body strong { display: block; color: var(--fg); margin-bottom: .16rem; font-size: .89rem; }
+  .banner-body p { margin: 0; color: var(--fg-secondary); line-height: 1.65; }
+
+  /* ===== Visual Charts (Pure CSS & Inline SVG) ===== */
+  .chart-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: .9rem; margin: 1rem 0;
+  }
+  .chart-grid-3 {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: .9rem; margin: .85rem 0 1.1rem;
+  }
+  .stack-bar {
+    display: flex; height: 11px; width: 100%; border-radius: 999px;
+    overflow: hidden; background: var(--surface-subtle); gap: 2px; margin-top: .45rem;
+  }
+  .stack-seg { height: 100%; }
+  .stack-legend {
+    display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: .55rem;
+    font-size: .76rem; color: var(--fg-secondary);
+  }
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .35rem; }
+
+  .svg-chart-box { width: 100%; overflow-x: auto; padding: .25rem 0 .15rem; }
+  .svg-chart-box svg { width: 100%; height: auto; display: block; }
+
+  .bar-compare { display: flex; flex-direction: column; gap: .62rem; margin-top: .5rem; }
+  .bar-row { display: grid; grid-template-columns: 148px 1fr 84px; align-items: center; gap: .68rem; font-size: .8rem; }
+  .bar-track { height: 9px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .bar-val { text-align: right; font-weight: 600; color: var(--fg); }
+
+  .diagram-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.15rem 1.25rem; margin: 1rem 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .diagram-caption {
+    font-size: .75rem; font-weight: 600; color: var(--fg-muted);
+    margin-bottom: .68rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
+  }
+  .viz-split { display: grid; grid-template-columns: 1fr 1fr; gap: .95rem; margin: 1rem 0; align-items: stretch; }
+  .donut-wrap { display: flex; align-items: center; gap: .95rem; margin-top: .45rem; }
+  .donut-svg { width: 96px; height: 96px; flex-shrink: 0; }
+
+  /* ===== Split Compare & 2x2 Matrix (SWOT) ===== */
+  .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .95rem; margin: 1rem 0; }
+  .split-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.05rem 1.2rem;
+  }
+  .split-head {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    margin-bottom: .6rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border);
+  }
+  .split-head h4 { font-size: .9rem; font-weight: 700; color: var(--fg); }
+
+  /* ===== Value Chain Flow Canvas ===== */
+  .flow-canvas {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.15rem; overflow-x: auto; margin: 1rem 0;
+  }
+  .flow-track { display: flex; align-items: stretch; gap: .55rem; min-width: 660px; }
+  .flow-node {
+    flex: 1; min-width: 145px; padding: .8rem .9rem;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .flow-node.is-core    { background: var(--accent-bg); border-color: var(--accent-border); }
+  .flow-node.is-revenue { background: var(--emerald-bg); border-color: var(--emerald-border); }
+  .flow-node.is-invest  { background: var(--amber-bg); border-color: var(--amber-border); }
+  .flow-step { font-size: .67rem; font-weight: 700; color: var(--fg-muted); text-transform: uppercase; margin-bottom: .22rem; }
+  .flow-title { font-size: .85rem; font-weight: 700; color: var(--fg); margin-bottom: .22rem; }
+  .flow-desc { font-size: .75rem; color: var(--fg-secondary); line-height: 1.5; }
+  .flow-arrow { display: flex; align-items: center; justify-content: center; color: var(--fg-muted); font-size: 1rem; flex-shrink: 0; }
+
+  /* ===== Segmented Tabs ===== */
+  .tab-group { margin: 1rem 0; }
+  .tab-bar {
+    display: inline-flex; flex-wrap: wrap; gap: .25rem;
+    padding: .24rem; border-radius: 8px;
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    margin-bottom: .85rem;
+  }
+  .tab-btn {
+    padding: .34rem .78rem; border-radius: 6px; border: none;
+    background: transparent; color: var(--fg-muted);
+    font-size: .79rem; font-weight: 600; cursor: pointer; transition: all .14s ease;
+  }
+  .tab-btn:hover { color: var(--fg); }
+  .tab-btn[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow-sm); }
+  .tab-panel { display: none; }
+  .tab-panel.is-active { display: block; }
+  .print-tab-title { display: none; font-size: .82rem; font-weight: 700; color: var(--accent-fg); margin: .7rem 0 .35rem; }
+
+  /* ===== Tables ===== */
+  .table-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; overflow-x: auto; margin: 1rem 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  thead th {
+    background: var(--surface-subtle); color: var(--fg-muted);
+    font-size: .73rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    padding: .68rem .95rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  tbody td { padding: .72rem .95rem; border-bottom: 1px solid var(--border); color: var(--fg-secondary); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface-subtle); }
+  tbody td strong { color: var(--fg); }
+  table.kv th {
+    width: 24%; background: var(--surface-subtle); color: var(--fg-secondary);
+    font-weight: 600; padding: .68rem .95rem; text-align: left;
+    border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  table.kv tr:last-child th { border-bottom: none; }
+
+  /* ===== Lists, Feed & Takeaways ===== */
+  ul.clean-list { list-style: none; padding: 0; margin: .25rem 0; }
+  ul.clean-list li {
+    position: relative; padding-left: 1.1rem; margin-bottom: .36rem;
+    font-size: .85rem; color: var(--fg-secondary); line-height: 1.65;
+  }
+  ul.clean-list li::before {
+    content: ""; position: absolute; left: .15rem; top: .62em;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  }
+  ul.clean-list.is-ok li::before { background: var(--emerald); }
+  ul.clean-list.is-rose li::before { background: var(--rose); }
+  ul.clean-list.is-amber li::before { background: var(--amber); }
+
+  .feed {
+    display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; margin: 1rem 0;
+  }
+  .feed-item {
+    display: grid; grid-template-columns: 112px 1fr; gap: 1rem;
+    padding: .88rem 1.1rem; border-bottom: 1px solid var(--border);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-date { font-size: .77rem; font-weight: 600; color: var(--accent-fg); padding-top: .12rem; }
+  .feed-title { font-size: .89rem; font-weight: 700; color: var(--fg); margin-bottom: .18rem; }
+  .feed-desc { font-size: .82rem; color: var(--fg-secondary); margin: 0; line-height: 1.6; }
+
+  .takeaways {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: .95rem; margin: 1rem 0;
+  }
+  .tk-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.05rem 1.15rem;
+  }
+  .tk-num { font-size: .71rem; font-weight: 700; color: var(--accent-fg); margin-bottom: .25rem; }
+  .tk-card h4 { font-size: .91rem; font-weight: 700; color: var(--fg); margin-bottom: .28rem; }
+  .tk-card p { font-size: .81rem; color: var(--fg-secondary); margin: 0; line-height: 1.6; }
+
+  /* ===== Fact vs AI-Inference Provenance System ===== */
+  .prov-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem;
+    padding: .75rem 1rem; margin-bottom: 1.4rem; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  }
+  .prov-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .85rem; font-size: .77rem; color: var(--fg-secondary); }
+  .prov {
+    display: inline-flex; align-items: center; gap: .25rem;
+    padding: .12rem .48rem; border-radius: 5px;
+    font-size: .69rem; font-weight: 700; line-height: 1.35; white-space: nowrap; vertical-align: middle;
+  }
+  .prov.is-fact { background: var(--emerald-bg); color: var(--emerald-fg); border: 1px solid var(--emerald-border); }
+  .prov.is-ai   { background: var(--amber-bg); color: var(--amber-fg); border: 1.5px dashed var(--amber); }
+  .prov.is-open { background: var(--rose-bg); color: var(--rose-fg); border: 1px solid var(--rose-border); }
+
+  .card[data-prov="ai"], .diagram-card[data-prov="ai"], .split-card[data-prov="ai"],
+  .thesis-item[data-prov="ai"], .tk-card[data-prov="ai"], .banner[data-prov="ai"] {
+    border: 1.5px dashed var(--amber);
+  }
+  tr[data-prov="ai"] td { background: var(--amber-bg); }
+  tr[data-prov="ai"] td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+  li[data-prov="ai"] {
+    background: var(--amber-bg); border-left: 3px solid var(--amber);
+    padding: .25rem .55rem .25rem 1.1rem; border-radius: 0 6px 6px 0;
+  }
+  span.ai-inline[data-prov="ai"] {
+    background: var(--amber-bg); color: var(--fg);
+    border-bottom: 1.5px dashed var(--amber); padding: .04rem .3rem; border-radius: 4px;
+  }
+
+  .spot-btn {
+    display: inline-flex; align-items: center; gap: .38rem;
+    padding: .38rem .78rem; border-radius: 7px;
+    border: 1.5px dashed var(--amber); background: var(--amber-bg); color: var(--amber-fg);
+    font-size: .76rem; font-weight: 700; cursor: pointer; transition: all .15s ease; white-space: nowrap;
+  }
+  .spot-btn:hover { filter: brightness(0.97); }
+  .spot-btn[aria-pressed="true"], .util-btn.is-spot-on {
+    background: var(--amber) !important; color: #ffffff !important; border-style: solid !important; border-color: var(--amber) !important;
+  }
+  html[data-spot-ai="on"] [data-prov="fact"] {
+    opacity: 0.28; filter: grayscale(35%); transition: opacity .18s ease, filter .18s ease;
+  }
+  html[data-spot-ai="on"] [data-prov="ai"] {
+    opacity: 1 !important; filter: none !important; box-shadow: 0 0 0 2px var(--amber);
+  }
+  html[data-spot-ai="on"] tr[data-prov="ai"] { box-shadow: none; outline: 2px solid var(--amber); outline-offset: -2px; }
+
+  /* ===== Accordions (<details class="fold">) ===== */
+  details.fold {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; margin: .75rem 0; overflow: hidden;
+  }
+  details.fold summary {
+    list-style: none; cursor: pointer; padding: .82rem 1.1rem;
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    font-size: .86rem; font-weight: 600; color: var(--fg);
+    user-select: none; transition: background-color .14s ease;
+  }
+  details.fold summary::-webkit-details-marker { display: none; }
+  details.fold summary:hover { background: var(--surface-subtle); }
+  .fold-chevron { width: 16px; height: 16px; color: var(--fg-muted); flex-shrink: 0; transition: transform .2s ease; }
+  details.fold[open] .fold-chevron { transform: rotate(180deg); }
+  .fold-content { padding: .9rem 1.1rem 1.05rem; border-top: 1px solid var(--border); font-size: .83rem; color: var(--fg-secondary); }
+  .source-list { padding-left: 1.25rem; margin: 0; }
+  .source-list li { margin-bottom: .45rem; line-height: 1.6; }
+
+  /* ===== Responsive (< 768px) & Print ===== */
+  @media (max-width: 767px) {
+    .app-shell, html[data-sidebar="collapsed"] .app-shell { grid-template-columns: minmax(0, 1fr); }
+    .mobile-bar { display: flex; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; height: 100vh;
+      transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+    }
+    html[data-mobile-nav="open"] .sidebar { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    html[data-mobile-nav="open"] .sb-backdrop { display: block; }
+    .content-wrap { padding: 1.5rem 1.1rem 4rem; }
+    section[id], h3[id] { scroll-margin-top: 4rem; }
+  }
+  @media (max-width: 720px) {
+    .span-6, .span-4, .span-3 { grid-column: span 12; }
+    .split-2, .viz-split { grid-template-columns: 1fr; }
+    .feed-item { grid-template-columns: 1fr; gap: .2rem; }
+    .bar-row { grid-template-columns: 118px 1fr 76px; }
+  }
+  @media print {
+    :root, html[data-theme="dark"] {
+      --canvas: #ffffff; --surface: #ffffff; --surface-subtle: #f8fafc;
+      --fg: #0f172a; --fg-secondary: #334155; --fg-muted: #64748b; --border: #cbd5e1;
+    }
+    body { background: #fff !important; font-size: 10.5pt; }
+    .sidebar, .reopen-btn, .mobile-bar, .sb-backdrop, .spot-btn { display: none !important; }
+    html[data-spot-ai="on"] [data-prov="fact"] { opacity: 1 !important; filter: none !important; }
+    .app-shell { display: block !important; }
+    .content-wrap { max-width: 100% !important; padding: 0 !important; }
+    .card, .diagram-card, .split-card, .table-card, .flow-canvas, .feed, .tk-card, details.fold, .banner, .prov-bar {
+      box-shadow: none !important; break-inside: avoid;
+    }
+    .tab-bar { display: none !important; }
+    .tab-panel { display: block !important; margin-bottom: 1rem; }
+    .print-tab-title { display: block !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Mobile Header (< 768px) -->
+<header class="mobile-bar">
+  <button type="button" class="sb-collapse-btn" id="mobile-open-btn" aria-label="目次を開く">
+    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <span class="mobile-bar-title">{{COMPANY_NAME}}</span>
+  <button type="button" class="sb-collapse-btn" id="mobile-theme-btn" aria-label="テーマ切替">
+    <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</header>
+<div class="sb-backdrop" id="sb-backdrop"></div>
+
+<!-- Desktop Re-open Floating Button -->
+<button type="button" class="reopen-btn" id="reopen-btn" aria-label="サイドバーを表示">
+  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+  <span>目次を表示</span>
+</button>
+
+<div class="app-shell">
+  <!-- Persistent Left Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="レポート目次">
+    <div class="sb-header">
+      <div class="sb-top-row">
+        <span class="doc-badge">Company Brief</span>
+        <button type="button" class="sb-collapse-btn" id="collapse-btn" title="サイドバーを閉じる ([ キー)" aria-label="サイドバーを閉じる">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 15 12 12 15 9"/></svg>
+        </button>
+      </div>
+      <div class="sb-doc-title">{{COMPANY_NAME}}</div>
+    </div>
+
+    <div class="sb-progress">
+      <div class="sb-progress-track"><div class="sb-progress-fill" id="read-bar"></div></div>
+      <span class="sb-progress-pct mono" id="read-pct">0%</span>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-group-label">Overview</div>
+      <ul class="sb-list">
+        <li><a href="#sec-summary" class="sb-link is-active"><span class="sb-num mono">00</span>サマリー・主要KPI</a></li>
+      </ul>
+
+      <div class="sb-group-label">Core Analysis</div>
+      <ul class="sb-list">
+        <li>
+          <a href="#sec-business" class="sb-link"><span class="sb-num mono">01</span>事業構造とモデル</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-flywheel" class="sb-sublink">エコシステム商流図</a></li>
+            <li><a href="#sub-donuts" class="sb-sublink">3連ドーナツ構成比</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-financials" class="sb-link"><span class="sb-num mono">02</span>業績推移・ドライバー</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-combo-chart" class="sb-sublink">売上×利益率コンボ図</a></li>
+            <li><a href="#sub-gen-bridge" class="sb-sublink">成長牽引・事業別比較</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-competition" class="sb-link"><span class="sb-num mono">03</span>競合比較・SWOT</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-pos-radar" class="sb-sublink">2軸マップ＆5軸レーダー</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-moves" class="sb-link"><span class="sb-num mono">04</span>3軸戦略ロードマップ</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-roadmap-svg" class="sb-sublink">事業・投資連動マップ</a></li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="sb-group-label">AI Inference &amp; Sources</div>
+      <ul class="sb-list">
+        <li>
+          <a href="#sec-insights" class="sb-link"><span class="sb-num mono">05</span>{{PURPOSE_NAV_SHORT}}</a>
+          <ul class="sb-sublist">
+            <li><a href="#sub-causal-tree" class="sb-sublink">バリュードライバー因果図</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-sources" class="sb-link"><span class="sb-num mono">06</span>AI推測ログ・要点・出典</a></li>
+      </ul>
+    </nav>
+
+    <div class="sb-footer">
+      <button type="button" class="util-btn" id="sb-ai-btn" aria-pressed="false">
+        <span class="spot-label">🤖 AI推測のみ強調表示</span>
+      </button>
+      <button type="button" class="util-btn" id="fold-btn">
+        <span>詳細をすべて展開</span>
+      </button>
+      <div class="sb-util-row">
+        <button type="button" class="util-btn" id="theme-btn" aria-label="テーマ切替">
+          <svg id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="theme-label">Dark</span>
+        </button>
+        <button type="button" class="util-btn" id="print-btn" aria-label="PDF保存・印刷">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>PDF / 印刷</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-pane">
+    <main class="content-wrap">
+
+      <!-- 00 Summary -->
+      <section id="sec-summary">
+        <div class="hero">
+          <div class="hero-meta">
+            <span class="pill pill-accent">{{RESEARCH_LENS_LABEL}}</span>
+            <span class="mono">Research Date: {{RESEARCH_DATE}}</span>
+            <span>Sector: {{INDUSTRY_CATEGORY}}</span>
+            <span class="mono">{{LISTING_STATUS}}</span>
+          </div>
+          <h1>{{COMPANY_NAME}}</h1>
+          <p class="hero-lede">{{COMPANY_ONE_LINE_PITCH}}</p>
+          <div class="tag-row">
+            <span class="pill pill-neutral">{{TAG_1}}</span>
+            <span class="pill pill-neutral">{{TAG_2}}</span>
+          </div>
+        </div>
+
+        <!-- Provenance Legend & Interactive AI-Inference Spotlight Bar -->
+        <div class="prov-bar">
+          <div class="prov-legend">
+            <span><span class="prov is-fact">📌 事実</span> 公開一次情報・出典あり（<strong>{{FACT_COUNT}}</strong>）</span>
+            <span><span class="prov is-ai">🤖 AI推測</span> AIによる考察・相対採点・仮説（<strong>{{AI_GUESS_COUNT}}</strong>）</span>
+          </div>
+          <button type="button" class="spot-btn" id="ai-spot-btn" aria-pressed="false">
+            <span class="spot-label">🤖 AI推測のみ強調表示</span>
+          </button>
+        </div>
+
+        <div class="bento-grid">
+          <div class="card span-12">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+              <span class="mono" style="font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-muted);">Executive Thesis</span>
+              <span class="pill pill-sky">Provenance-Tracked Briefing</span>
+            </div>
+            <div class="thesis-list">
+              <div class="thesis-item" data-prov="fact">
+                <div class="thesis-label">Revenue Engine / 何で稼ぐか <span class="prov is-fact">📌 事実</span></div>
+                <p>{{REVENUE_MODEL_SUMMARY}}</p>
+              </div>
+              <div class="thesis-item" data-prov="fact">
+                <div class="thesis-label">Strategic Focus / 注力方向性 <span class="prov is-fact">📌 事実</span></div>
+                <p>{{STRATEGIC_FOCUS_SUMMARY}}</p>
+              </div>
+              <div class="thesis-item" data-prov="ai">
+                <div class="thesis-label">Implication / 本調査の示唆 <span class="prov is-ai">🤖 AI推測</span></div>
+                <p>{{KEY_IMPLICATION_SUMMARY}}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card span-3" data-prov="fact">
+            <div class="stat-label">売上高（{{FISCAL_PERIOD}}） <span class="prov is-fact">📌 事実</span></div>
+            <div class="stat-row">
+              <span class="stat-value mono">{{REVENUE_VALUE}}</span>
+              <span class="pill pill-emerald">{{REVENUE_YOY}}</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" style="width: 82%"></div></div>
+            <div class="stat-note">{{REVENUE_NOTE}}</div>
+          </div>
+
+          <div class="card span-3" data-prov="fact">
+            <div class="stat-label">営業利益・利益率 <span class="prov is-fact">📌 事実</span></div>
+            <div class="stat-row">
+              <span class="stat-value mono">{{PROFIT_VALUE}}</span>
+              <span class="pill pill-emerald">{{PROFIT_BADGE}}</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill emerald" style="width: 68%"></div></div>
+            <div class="stat-note">{{PROFIT_NOTE}}</div>
+          </div>
+
+          <div class="card span-3" data-prov="fact">
+            <div class="stat-label">従業員規模 <span class="prov is-fact">📌 事実</span></div>
+            <div class="stat-row">
+              <span class="stat-value mono">{{EMPLOYEES_VALUE}}</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill sky" style="width: 55%"></div></div>
+            <div class="stat-note">{{EMPLOYEES_NOTE}}</div>
+          </div>
+
+          <div class="card span-3" data-prov="fact">
+            <div class="stat-label">財務基盤 / ステージ <span class="prov is-fact">📌 事実</span></div>
+            <div class="stat-row">
+              <span class="stat-value mono">{{EQUITY_OR_STAGE_VALUE}}</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill amber" style="width: 78%"></div></div>
+            <div class="stat-note">{{FOUNDED_INFO}}</div>
+          </div>
+        </div>
+
+        <details class="fold" data-prov="fact">
+          <summary>
+            <span>会社基本データ・グループ体制を表示 <span class="prov is-fact">📌 事実</span></span>
+            <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="fold-content">
+            <div class="table-card" style="margin:0;">
+              <table class="kv">
+                <tbody>
+                  <tr><th>正式社名</th><td>{{COMPANY_LEGAL_NAME}}</td></tr>
+                  <tr><th>創業・設立 / 代表者</th><td>{{FOUNDED_AND_CEO}}</td></tr>
+                  <tr><th>本社所在地 / 拠点</th><td>{{HEADQUARTERS}}</td></tr>
+                  <tr><th>上場区分 / 資本金</th><td>{{CAPITAL_AND_LISTING}}</td></tr>
+                  <tr><th>企業理念・ミッション</th><td>{{COMPANY_MISSION}}</td></tr>
+                  <tr><th>公式サイト / IR</th><td>{{OFFICIAL_URLS}}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 01 Business Model (Fig 01: 2D Ecosystem Flywheel SVG + Fig 02: 3 Donut Rings) -->
+      <section class="sec-block" id="sec-business">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">01</span>
+            <h2>事業構造とビジネスモデル</h2>
+          </div>
+          <span class="sec-sub">エコシステム商流構造と3大構成比</span>
+        </div>
+        <p>{{BUSINESS_MODEL_TEXT}}</p>
+
+        <!-- Fig 01: 2D Ecosystem / Business Architecture Flywheel SVG -->
+        <div class="diagram-card" id="sub-flywheel" data-prov="fact">
+          <div class="diagram-caption">
+            <span>Fig 01. {{COMPANY_NAME}} エコシステム＆収益アーキテクチャ図 <span class="prov is-fact">📌 事実</span></span>
+            <span class="pill pill-accent">{{ECOSYSTEM_BADGE_LABEL}}</span>
+          </div>
+          <div class="svg-chart-box">
+            <svg viewBox="0 0 720 250" style="min-width:600px;" role="img" aria-label="事業エコシステム構造図">
+              <defs>
+                <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+                </marker>
+                <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/>
+                </marker>
+                <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)"/>
+                </marker>
+              </defs>
+
+              <text x="95" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-muted)">① 顧客接点・流入チャネル</text>
+              <text x="355" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-fg)">② コア基盤（競争優位の核）</text>
+              <text x="615" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">③ マネタイズ・収益源</text>
+
+              <rect x="14" y="30" width="164" height="46" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="96" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{CHANNEL_1_TITLE}}</text>
+              <text x="96" y="66" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">{{CHANNEL_1_SUB}}</text>
+
+              <rect x="14" y="88" width="164" height="46" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="96" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{CHANNEL_2_TITLE}}</text>
+              <text x="96" y="124" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">{{CHANNEL_2_SUB}}</text>
+
+              <rect x="14" y="146" width="164" height="46" rx="8" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="96" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{CHANNEL_3_TITLE}}</text>
+              <text x="96" y="182" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">{{CHANNEL_3_SUB}}</text>
+
+              <rect x="236" y="36" width="238" height="150" rx="14" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+              <text x="355" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-fg)">{{CORE_PLATFORM_TITLE}}</text>
+              <text x="355" y="80" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">{{CORE_PLATFORM_KPI}}</text>
+              <rect x="256" y="94" width="198" height="76" rx="9" fill="var(--surface)" stroke="var(--accent-border)" stroke-width="1.5"/>
+              <text x="355" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">{{CORE_MOAT_TITLE}}</text>
+              <text x="355" y="137" text-anchor="middle" font-size="11" fill="var(--fg-secondary)">{{CORE_MOAT_SUB_1}}</text>
+              <text x="355" y="155" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">{{CORE_MOAT_SUB_2}}</text>
+
+              <rect x="526" y="30" width="180" height="46" rx="8" fill="var(--emerald-bg)" stroke="var(--emerald-border)" stroke-width="1.5"/>
+              <text x="616" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-fg)">{{MONETIZE_1_TITLE}}</text>
+              <text x="616" y="66" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">{{MONETIZE_1_SUB}}</text>
+
+              <rect x="526" y="88" width="180" height="46" rx="8" fill="var(--emerald-bg)" stroke="var(--emerald-border)" stroke-width="1.5"/>
+              <text x="616" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-fg)">{{MONETIZE_2_TITLE}}</text>
+              <text x="616" y="124" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">{{MONETIZE_2_SUB}}</text>
+
+              <rect x="526" y="146" width="180" height="46" rx="8" fill="var(--emerald-bg)" stroke="var(--emerald-border)" stroke-width="1.5"/>
+              <text x="616" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-fg)">{{MONETIZE_3_TITLE}}</text>
+              <text x="616" y="182" text-anchor="middle" font-size="10.5" fill="var(--fg-secondary)">{{MONETIZE_3_SUB}}</text>
+
+              <path d="M 178 53 L 230 82" fill="none" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#arrow-accent)"/>
+              <line x1="178" y1="111" x2="230" y2="111" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#arrow-accent)"/>
+              <path d="M 178 169 L 230 140" fill="none" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#arrow-accent)"/>
+
+              <path d="M 474 85 L 520 55" fill="none" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+              <line x1="474" y1="111" x2="520" y2="111" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+              <path d="M 474 137 L 520 167" fill="none" stroke="var(--emerald)" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+
+              <path d="M 616 194 L 616 226 L 96 226 L 96 198" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-amber)"/>
+              <rect x="225" y="211" width="265" height="26" rx="13" fill="var(--amber-bg)" stroke="var(--amber-border)"/>
+              <text x="357" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">🔄 {{REINVEST_LOOP_LABEL}}</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Fig 02: 3 SVG Donut Ring Charts -->
+        <h3 id="sub-donuts">Fig 02. 収益構造の3大構成比（{{FISCAL_PERIOD}}） <span class="prov is-fact">📌 事実</span></h3>
+        <div class="chart-grid-3">
+          <div class="card" data-prov="fact">
+            <div class="stat-label">事業セグメント構成比</div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 42 42" role="img" aria-label="事業セグメント構成比">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--emerald)" stroke-width="5.5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-dasharray="{{SEG_1_PCT}} {{SEG_2_PCT}}" stroke-dashoffset="25"/>
+                <text x="21" y="20.5" text-anchor="middle" font-size="7" font-weight="700" fill="var(--fg)">{{SEG_1_PCT}}%</text>
+                <text x="21" y="26.5" text-anchor="middle" font-size="4.4" fill="var(--fg-muted)">{{SEG_1_SHORT}}</text>
+              </svg>
+              <div class="stack-legend" style="flex-direction:column;gap:.38rem;margin:0;">
+                <span><i class="legend-dot" style="background:var(--accent);"></i>{{SEG_1_NAME}} ({{SEG_1_PCT}}%)</span>
+                <span><i class="legend-dot" style="background:var(--emerald);"></i>{{SEG_2_NAME}} ({{SEG_2_PCT}}%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" data-prov="fact">
+            <div class="stat-label">{{MIX_2_TITLE}}</div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 42 42" role="img" aria-label="{{MIX_2_TITLE}}">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--surface-subtle)" stroke-width="5.5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--sky)" stroke-width="5.5" stroke-dasharray="{{MIX_2_A_PCT}} {{MIX_2_B_PCT}}" stroke-dashoffset="25"/>
+                <text x="21" y="20.5" text-anchor="middle" font-size="7" font-weight="700" fill="var(--fg)">{{MIX_2_A_PCT}}%</text>
+                <text x="21" y="26.5" text-anchor="middle" font-size="4.4" fill="var(--fg-muted)">{{MIX_2_SHORT}}</text>
+              </svg>
+              <div class="stack-legend" style="flex-direction:column;gap:.38rem;margin:0;">
+                <span><i class="legend-dot" style="background:var(--sky);"></i>{{MIX_2_A_LABEL}} ({{MIX_2_A_PCT}}%)</span>
+                <span><i class="legend-dot" style="background:var(--border-strong);"></i>{{MIX_2_B_LABEL}} ({{MIX_2_B_PCT}}%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" data-prov="fact">
+            <div class="stat-label">{{MIX_3_TITLE}}</div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 42 42" role="img" aria-label="{{MIX_3_TITLE}}">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--surface-subtle)" stroke-width="5.5"/>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--emerald)" stroke-width="5.5" stroke-dasharray="{{MIX_3_A_PCT}} {{MIX_3_B_PCT}}" stroke-dashoffset="25"/>
+                <text x="21" y="20.5" text-anchor="middle" font-size="7" font-weight="700" fill="var(--fg)">{{MIX_3_A_PCT}}%</text>
+                <text x="21" y="26.5" text-anchor="middle" font-size="4.4" fill="var(--fg-muted)">{{MIX_3_SHORT}}</text>
+              </svg>
+              <div class="stack-legend" style="flex-direction:column;gap:.38rem;margin:0;">
+                <span><i class="legend-dot" style="background:var(--emerald);"></i>{{MIX_3_A_LABEL}} ({{MIX_3_A_PCT}}%)</span>
+                <span><i class="legend-dot" style="background:var(--border-strong);"></i>{{MIX_3_B_LABEL}} ({{MIX_3_B_PCT}}%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>事業 / セグメント</th><th>対象顧客・提供価値</th><th>マネタイズ構造</th><th>売上・位置づけ</th><th>情報根拠</th></tr>
+            </thead>
+            <tbody>
+              <tr data-prov="fact">
+                <td><strong>{{SEG_1_NAME}}</strong></td>
+                <td>{{SEG_1_TARGET}}</td>
+                <td>{{SEG_1_MODEL}}</td>
+                <td><span class="pill pill-accent">{{SEG_1_SHARE}}</span></td>
+                <td><span class="prov is-fact">📌 事実</span></td>
+              </tr>
+              <tr data-prov="fact">
+                <td><strong>{{SEG_2_NAME}}</strong></td>
+                <td>{{SEG_2_TARGET}}</td>
+                <td>{{SEG_2_MODEL}}</td>
+                <td><span class="pill pill-emerald">{{SEG_2_SHARE}}</span></td>
+                <td><span class="prov is-fact">📌 事実</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 02 Financials (Fig 03: Combo Bar+Line SVG + Fig 04: Growth Bridge & Product Comparison Bars) -->
+      <section class="sec-block" id="sec-financials">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">02</span>
+            <h2>業績推移と成長ドライバー</h2>
+          </div>
+          <span class="sec-sub">売上・利益率コンボ図と主力事業／製品の牽引比較</span>
+        </div>
+
+        <div class="banner is-fact" data-prov="fact">
+          <span class="banner-tag mono">📌 Fact</span>
+          <div class="banner-body">
+            <strong>決算ハイライト（公開一次情報）</strong>
+            <p>{{FINANCIAL_FACT_SUMMARY}}</p>
+          </div>
+        </div>
+
+        <div class="tab-group" data-tabs id="sub-combo-chart">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="fin-chart">Fig 03. 売上×営業利益率コンボ図</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="fin-table">決算詳細テーブル</button>
+          </div>
+
+          <!-- Fig 03: Revenue/Profit Bars + Margin Trend Line Combo SVG -->
+          <div class="tab-panel is-active" id="fin-chart" role="tabpanel">
+            <div class="print-tab-title">Fig 03. 売上高・営業利益・営業利益率コンボチャート</div>
+            <div class="card" data-prov="fact">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.4rem;">
+                <span class="stat-label" style="margin:0;">棒：売上高・営業利益 ／ 折れ線：営業利益率（%） <span class="prov is-fact">📌 事実</span></span>
+                <div class="stack-legend" style="margin:0;">
+                  <span><i class="legend-dot" style="background:var(--accent);"></i>売上高</span>
+                  <span><i class="legend-dot" style="background:var(--emerald);"></i>営業利益</span>
+                  <span><i class="legend-dot" style="background:var(--amber);"></i>営業利益率トレンド</span>
+                </div>
+              </div>
+              <div class="svg-chart-box">
+                <svg viewBox="0 0 680 240" style="min-width:560px;" role="img" aria-label="売上高・営業利益・利益率コンボチャート">
+                  <line x1="48" y1="38" x2="646" y2="38" stroke="var(--border)" stroke-dasharray="3 3"/>
+                  <line x1="48" y1="88" x2="646" y2="88" stroke="var(--border)" stroke-dasharray="3 3"/>
+                  <line x1="48" y1="138" x2="646" y2="138" stroke="var(--border)" stroke-dasharray="3 3"/>
+                  <line x1="48" y1="188" x2="646" y2="188" stroke="var(--border-strong)" stroke-width="1.2"/>
+
+                  <text x="40" y="42" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">{{Y_AXIS_TOP}}</text>
+                  <text x="40" y="92" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">{{Y_AXIS_MID}}</text>
+                  <text x="40" y="142" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">{{Y_AXIS_LOW}}</text>
+                  <text x="40" y="192" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">0</text>
+
+                  <rect x="108" y="108" width="44" height="80" rx="4" fill="var(--accent)" opacity="0.78"/>
+                  <rect x="156" y="168" width="44" height="20" rx="4" fill="var(--emerald)"/>
+                  <text x="130" y="102" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--fg)">{{FY_1_REV}}</text>
+                  <text x="178" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--emerald-fg)">{{FY_1_OP}}</text>
+
+                  <rect x="298" y="56" width="44" height="132" rx="4" fill="var(--accent)"/>
+                  <rect x="346" y="158" width="44" height="30" rx="4" fill="var(--emerald)"/>
+                  <text x="320" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{FY_2_REV}}</text>
+                  <text x="368" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">{{FY_2_OP}}</text>
+
+                  <rect x="488" y="46" width="44" height="142" rx="4" fill="var(--accent)" opacity="0.55" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 2"/>
+                  <rect x="536" y="152" width="44" height="36" rx="4" fill="var(--emerald)" opacity="0.78" stroke="var(--emerald)" stroke-width="1.5"/>
+                  <text x="510" y="39" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--fg)">{{FY_3_REV}}</text>
+                  <text x="558" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">{{FY_3_OP}}</text>
+
+                  <polyline points="154,78 344,64 534,54" fill="none" stroke="var(--amber)" stroke-width="2.5"/>
+                  <circle cx="154" cy="78" r="4.5" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.5"/>
+                  <circle cx="344" cy="64" r="5" fill="var(--amber)"/>
+                  <circle cx="534" cy="54" r="4.5" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.5"/>
+
+                  <rect x="120" y="54" width="68" height="18" rx="4" fill="var(--amber-bg)" stroke="var(--amber-border)"/>
+                  <text x="154" y="67" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">{{FY_1_MARGIN}}</text>
+
+                  <rect x="310" y="39" width="68" height="18" rx="4" fill="var(--amber-bg)" stroke="var(--amber)"/>
+                  <text x="344" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">{{FY_2_MARGIN}}</text>
+
+                  <rect x="500" y="30" width="68" height="18" rx="4" fill="var(--amber-bg)" stroke="var(--amber-border)"/>
+                  <text x="534" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">{{FY_3_MARGIN}}</text>
+
+                  <text x="154" y="212" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg-secondary)">{{FY_1_LABEL}}</text>
+                  <text x="344" y="212" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg-secondary)">{{FY_2_LABEL}}</text>
+                  <text x="534" y="212" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg-secondary)">{{FY_3_LABEL}}</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="fin-table" role="tabpanel">
+            <div class="print-tab-title">決算詳細テーブル</div>
+            <div class="table-card">
+              <table>
+                <thead>
+                  <tr><th>期間</th><th>売上高</th><th>営業利益（利益率）</th><th>増減要因・ドライバー</th><th>情報根拠</th></tr>
+                </thead>
+                <tbody>
+                  <tr data-prov="fact">
+                    <td class="mono">{{FY_PREV}}</td>
+                    <td class="mono">{{FY_PREV_REV}}</td>
+                    <td class="mono">{{FY_PREV_OP}}</td>
+                    <td>{{FY_PREV_NOTE}}</td>
+                    <td><span class="prov is-fact">📌 事実</span></td>
+                  </tr>
+                  <tr data-prov="fact">
+                    <td class="mono"><strong>{{FY_CURR}}</strong></td>
+                    <td class="mono"><strong>{{FY_CURR_REV}}</strong></td>
+                    <td class="mono"><strong>{{FY_CURR_OP}}</strong></td>
+                    <td>{{FY_CURR_NOTE}}</td>
+                    <td><span class="prov is-fact">📌 事実</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fig 04: Always-visible Growth Bridge SVG & Key Business/Product Horizontal Bars -->
+        <h3 id="sub-gen-bridge">Fig 04. 成長ドライバー構造比較と主力事業・製品実績 <span class="prov is-fact">📌 事実</span></h3>
+        <div class="viz-split">
+          <div class="card" data-prov="fact">
+            <div class="stat-label">{{BRIDGE_CHART_TITLE}}</div>
+            <div class="svg-chart-box">
+              <svg viewBox="0 0 340 185" style="min-width:280px;" role="img" aria-label="成長ドライバー前後比較">
+                <text x="12" y="26" font-size="11.5" font-weight="600" fill="var(--fg-muted)">{{BRIDGE_PREV_LABEL}}</text>
+                <rect x="12" y="34" width="110" height="28" rx="5" fill="var(--accent)" opacity="0.65"/>
+                <rect x="124" y="34" width="176" height="28" rx="5" fill="var(--emerald)" opacity="0.6"/>
+                <text x="67" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">{{BRIDGE_PREV_A}}</text>
+                <text x="212" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">{{BRIDGE_PREV_B}}</text>
+
+                <text x="12" y="92" font-size="11.5" font-weight="700" fill="var(--fg)">{{BRIDGE_CURR_LABEL}}</text>
+                <rect x="12" y="100" width="142" height="32" rx="5" fill="var(--accent)"/>
+                <rect x="156" y="100" width="172" height="32" rx="5" fill="var(--emerald)"/>
+                <text x="83" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">{{BRIDGE_CURR_A}}</text>
+                <text x="242" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">{{BRIDGE_CURR_B}}</text>
+
+                <rect x="12" y="146" width="316" height="30" rx="6" fill="var(--surface-subtle)"/>
+                <text x="170" y="165" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg-secondary)">{{BRIDGE_TAKEAWAY}}</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card" data-prov="fact">
+            <div class="stat-label">{{PRODUCT_BARS_TITLE}}</div>
+            <div class="bar-compare">
+              <div class="bar-row">
+                <span>{{PROD_1_NAME}}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:{{PROD_1_PCT}}%;background:var(--accent);"></div></div>
+                <span class="bar-val mono">{{PROD_1_VAL}}</span>
+              </div>
+              <div class="bar-row">
+                <span>{{PROD_2_NAME}}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:{{PROD_2_PCT}}%;background:var(--accent);"></div></div>
+                <span class="bar-val mono">{{PROD_2_VAL}}</span>
+              </div>
+              <div class="bar-row">
+                <span>{{PROD_3_NAME}}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:{{PROD_3_PCT}}%;background:var(--emerald);"></div></div>
+                <span class="bar-val mono">{{PROD_3_VAL}}</span>
+              </div>
+              <div class="bar-row">
+                <span>{{PROD_4_NAME}}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:{{PROD_4_PCT}}%;background:var(--sky);"></div></div>
+                <span class="bar-val mono">{{PROD_4_VAL}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 Competition & SWOT (Fig 05: 2-Axis Positioning Map + Fig 06: 5-Axis Radar Chart) -->
+      <section class="sec-block" id="sec-competition">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">03</span>
+            <h2>競合ポジショニングとSWOT分析</h2>
+          </div>
+          <span class="sec-sub">2軸ポジショニングマップ ＆ 5軸レーダー（AIによる定性相対評価を明示）</span>
+        </div>
+
+        <div class="viz-split" id="sub-pos-radar">
+          <!-- Fig 05: 2-Axis Positioning Bubble Map SVG -->
+          <div class="card" data-prov="ai">
+            <div class="diagram-caption" style="margin-bottom:.35rem;">
+              <span>Fig 05. 2軸ポジショニングマップ <span class="prov is-ai">🤖 AI推測（相対座標）</span></span>
+            </div>
+            <div class="svg-chart-box">
+              <svg viewBox="0 0 360 250" style="min-width:300px;" role="img" aria-label="市場2軸ポジショニングマップ">
+                <rect x="184" y="22" width="156" height="98" rx="8" fill="var(--emerald-bg)" stroke="var(--emerald-border)" stroke-dasharray="4 3"/>
+                <text x="262" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-fg)">{{POS_WINNING_ZONE_LABEL}}</text>
+
+                <line x1="24" y1="124" x2="340" y2="124" stroke="var(--border-strong)" stroke-width="1.4"/>
+                <line x1="182" y1="20" x2="182" y2="228" stroke="var(--border-strong)" stroke-width="1.4"/>
+
+                <text x="182" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg-secondary)">▲ {{POS_AXIS_TOP}}</text>
+                <text x="182" y="244" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--fg-muted)">▼ {{POS_AXIS_BOTTOM}}</text>
+                <text x="26" y="118" text-anchor="start" font-size="10" font-weight="600" fill="var(--fg-muted)">◀ {{POS_AXIS_LEFT}}</text>
+                <text x="338" y="118" text-anchor="end" font-size="10" font-weight="600" fill="var(--fg-muted)">{{POS_AXIS_RIGHT}} ▶</text>
+
+                <circle cx="276" cy="74" r="24" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)" stroke-width="2"/>
+                <circle cx="276" cy="74" r="6.5" fill="var(--accent)"/>
+                <text x="276" y="63" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">{{COMPANY_SHORT_NAME}}</text>
+                <text x="276" y="90" text-anchor="middle" font-size="9.5" fill="var(--fg-secondary)">{{POS_SELF_NOTE}}</text>
+
+                <circle cx="110" cy="152" r="20" fill="var(--sky)" fill-opacity="0.18" stroke="var(--sky)" stroke-width="1.6"/>
+                <text x="110" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">{{COMPETITOR_1}}</text>
+                <text x="110" y="164" text-anchor="middle" font-size="9.5" fill="var(--fg-muted)">{{POS_COMP1_NOTE}}</text>
+
+                <circle cx="122" cy="200" r="18" fill="var(--amber)" fill-opacity="0.18" stroke="var(--amber)" stroke-width="1.6"/>
+                <text x="122" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">{{COMPETITOR_2}}</text>
+                <text x="122" y="211" text-anchor="middle" font-size="9.5" fill="var(--fg-muted)">{{POS_COMP2_NOTE}}</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Fig 06: 5-Axis Capability Pentagon Radar SVG -->
+          <div class="card" data-prov="ai">
+            <div class="diagram-caption" style="margin-bottom:.35rem;">
+              <span>Fig 06. 5軸ケイパビリティ比較 <span class="prov is-ai">🤖 AI推測（定性採点）</span></span>
+              <span class="stack-legend" style="gap:.55rem;font-size:.72rem;margin:0;">
+                <span><i class="legend-dot" style="background:var(--accent);"></i>{{COMPANY_SHORT_NAME}}</span>
+                <span><i class="legend-dot" style="background:var(--sky);"></i>{{COMPETITOR_1}}</span>
+                <span><i class="legend-dot" style="background:var(--amber);"></i>{{COMPETITOR_2}}</span>
+              </span>
+            </div>
+            <div class="svg-chart-box">
+              <svg viewBox="0 0 360 250" style="min-width:300px;" role="img" aria-label="競合3社5軸レーダーチャート">
+                <polygon points="180,50 254.2,103.9 225.9,191.1 134.1,191.1 105.8,103.9" fill="var(--surface-subtle)" fill-opacity="0.45" stroke="var(--border-strong)" stroke-width="1"/>
+                <polygon points="180,76 229.5,111.9 210.6,170.1 149.4,170.1 130.5,111.9" fill="none" stroke="var(--border)" stroke-dasharray="3 2"/>
+                <polygon points="180,102 204.7,120.0 195.3,149.0 164.7,149.0 155.3,120.0" fill="none" stroke="var(--border)" stroke-dasharray="2 2"/>
+
+                <line x1="180" y1="128" x2="180" y2="50" stroke="var(--border)"/>
+                <line x1="180" y1="128" x2="254.2" y2="103.9" stroke="var(--border)"/>
+                <line x1="180" y1="128" x2="225.9" y2="191.1" stroke="var(--border)"/>
+                <line x1="180" y1="128" x2="134.1" y2="191.1" stroke="var(--border)"/>
+                <line x1="180" y1="128" x2="105.8" y2="103.9" stroke="var(--border)"/>
+
+                <polygon points="{{RADAR_COMP2_POINTS}}" fill="var(--amber)" fill-opacity="0.1" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="4 2"/>
+                <polygon points="{{RADAR_COMP1_POINTS}}" fill="var(--sky)" fill-opacity="0.12" stroke="var(--sky)" stroke-width="1.7"/>
+                <polygon points="{{RADAR_SELF_POINTS}}" fill="var(--accent)" fill-opacity="0.24" stroke="var(--accent)" stroke-width="2.4"/>
+
+                <text x="180" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">{{RADAR_AXIS_1}}</text>
+                <text x="262" y="102" text-anchor="start" font-size="10.5" font-weight="700" fill="var(--fg)">{{RADAR_AXIS_2}}</text>
+                <text x="234" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">{{RADAR_AXIS_3}}</text>
+                <text x="122" y="208" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--fg-secondary)">{{RADAR_AXIS_4}}</text>
+                <text x="98" y="102" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--fg-secondary)">{{RADAR_AXIS_5}}</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-group" data-tabs>
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="comp-swot">SWOT 4象限マトリクス</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="comp-matrix">主要競合比較表</button>
+          </div>
+
+          <div class="tab-panel is-active" id="comp-swot" role="tabpanel">
+            <div class="print-tab-title">SWOT 4象限分析</div>
+            <div class="split-2">
+              <div class="split-card" data-prov="fact">
+                <div class="split-head"><h4>Strengths / 強み</h4><span class="prov is-fact">📌 事実ベース</span></div>
+                <ul class="clean-list is-ok"><li>{{SWOT_S1}}</li></ul>
+              </div>
+              <div class="split-card" data-prov="ai">
+                <div class="split-head"><h4>Weaknesses / 弱み・課題</h4><span class="prov is-ai">🤖 AI推測</span></div>
+                <ul class="clean-list is-amber"><li>{{SWOT_W1}}</li></ul>
+              </div>
+              <div class="split-card" data-prov="ai">
+                <div class="split-head"><h4>Opportunities / 機会</h4><span class="prov is-ai">🤖 AI推測</span></div>
+                <ul class="clean-list"><li>{{SWOT_O1}}</li></ul>
+              </div>
+              <div class="split-card" data-prov="ai">
+                <div class="split-head"><h4>Threats / 脅威・リスク</h4><span class="prov is-ai">🤖 AI推測</span></div>
+                <ul class="clean-list is-rose"><li>{{SWOT_T1}}</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="comp-matrix" role="tabpanel">
+            <div class="print-tab-title">主要競合比較表</div>
+            <div class="table-card">
+              <table>
+                <thead>
+                  <tr><th>比較軸</th><th>{{COMPANY_NAME}}</th><th>{{COMPETITOR_1}}</th><th>{{COMPETITOR_2}}</th><th>情報根拠</th></tr>
+                </thead>
+                <tbody>
+                  <tr data-prov="ai"><td><strong>競争軸・強み比較</strong></td><td>{{COMP_POS_SELF}}</td><td>{{COMP_POS_1}}</td><td>{{COMP_POS_2}}</td><td><span class="prov is-ai">🤖 AI推測</span></td></tr>
+                  <tr data-prov="fact"><td><strong>主要顧客・公開規模</strong></td><td>{{COMP_SEG_SELF}}</td><td>{{COMP_SEG_1}}</td><td>{{COMP_SEG_2}}</td><td><span class="prov is-fact">📌 事実</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 Strategic Roadmap (Fig 07: 3-Lane Synchronized Strategic Roadmap SVG + Chronological Feed) -->
+      <section class="sec-block" id="sec-moves">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">04</span>
+            <h2>注目動向・3軸連動ロードマップ</h2>
+          </div>
+          <span class="sec-sub">主力事業 × 新規展開・提携 × 財務・投資がどう連動しているか</span>
+        </div>
+
+        <div class="diagram-card" id="sub-roadmap-svg" data-prov="fact">
+          <div class="diagram-caption">
+            <span>Fig 07. 事業・投資・収益フェーズの3軸連動ロードマップ <span class="prov is-fact">📌 事実（公開実績・公表計画）</span></span>
+            <span class="pill pill-sky">{{ROADMAP_BADGE_LABEL}}</span>
+          </div>
+          <div class="svg-chart-box">
+            <svg viewBox="0 0 700 215" style="min-width:580px;" role="img" aria-label="3軸連動戦略ロードマップ">
+              <rect x="115" y="8" width="185" height="22" rx="4" fill="var(--surface-subtle)"/>
+              <text x="207" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-secondary)">{{PERIOD_1_LABEL}}</text>
+              <rect x="308" y="8" width="210" height="22" rx="4" fill="var(--surface-subtle)"/>
+              <text x="413" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg-secondary)">{{PERIOD_2_LABEL}}</text>
+              <rect x="526" y="8" width="162" height="22" rx="4" fill="var(--accent-bg)"/>
+              <text x="607" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-fg)">{{PERIOD_3_LABEL}}</text>
+
+              <text x="104" y="68" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--accent-fg)">{{LANE_1_NAME}}</text>
+              <line x1="115" y1="64" x2="688" y2="64" stroke="var(--border)" stroke-width="2"/>
+              <rect x="124" y="44" width="168" height="40" rx="7" fill="var(--accent-bg)" stroke="var(--accent)"/>
+              <text x="208" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-fg)">{{L1_P1_TITLE}}</text>
+              <text x="208" y="76" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L1_P1_SUB}}</text>
+              <rect x="316" y="44" width="194" height="40" rx="7" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.5"/>
+              <text x="413" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">{{L1_P2_TITLE}}</text>
+              <text x="413" y="76" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L1_P2_SUB}}</text>
+              <rect x="534" y="44" width="148" height="40" rx="7" fill="var(--surface)" stroke="var(--accent)" stroke-dasharray="4 2"/>
+              <text x="608" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">{{L1_P3_TITLE}}</text>
+              <text x="608" y="76" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{L1_P3_SUB}}</text>
+
+              <text x="104" y="128" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--emerald-fg)">{{LANE_2_NAME}}</text>
+              <line x1="115" y1="124" x2="688" y2="124" stroke="var(--border)" stroke-width="2"/>
+              <rect x="124" y="104" width="168" height="40" rx="7" fill="var(--surface)" stroke="var(--emerald)"/>
+              <text x="208" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">{{L2_P1_TITLE}}</text>
+              <text x="208" y="136" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L2_P1_SUB}}</text>
+              <rect x="316" y="104" width="194" height="40" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-width="1.6"/>
+              <text x="413" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">{{L2_P2_TITLE}}</text>
+              <text x="413" y="136" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L2_P2_SUB}}</text>
+              <rect x="534" y="104" width="148" height="40" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald)" stroke-dasharray="4 2"/>
+              <text x="608" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">{{L2_P3_TITLE}}</text>
+              <text x="608" y="136" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{L2_P3_SUB}}</text>
+
+              <text x="104" y="186" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--amber-fg)">{{LANE_3_NAME}}</text>
+              <line x1="115" y1="182" x2="688" y2="182" stroke="var(--border)" stroke-width="2"/>
+              <rect x="124" y="164" width="168" height="36" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="208" y="186" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--fg-secondary)">{{L3_P1_TITLE}}</text>
+              <rect x="316" y="164" width="194" height="36" rx="7" fill="var(--amber-bg)" stroke="var(--amber-border)"/>
+              <text x="413" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--amber-fg)">{{L3_P2_TITLE}}</text>
+              <rect x="534" y="164" width="148" height="36" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="608" y="186" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--fg-secondary)">{{L3_P3_TITLE}}</text>
+            </svg>
+          </div>
+        </div>
+
+        <details class="fold" data-prov="fact">
+          <summary>
+            <span>時系列ニュース詳細リスト（出典付き）を開く <span class="prov is-fact">📌 事実</span></span>
+            <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="fold-content" style="padding:0;">
+            <div class="feed" style="margin:0;border:none;border-radius:0;">
+              <div class="feed-item">
+                <div class="feed-date mono">{{NEWS_1_DATE}}</div>
+                <div>
+                  <div class="feed-title">{{NEWS_1_TITLE}} <span class="prov is-fact">📌 事実</span></div>
+                  <p class="feed-desc">{{NEWS_1_DESC}}</p>
+                </div>
+              </div>
+              <div class="feed-item">
+                <div class="feed-date mono">{{NEWS_2_DATE}}</div>
+                <div>
+                  <div class="feed-title">{{NEWS_2_TITLE}} <span class="prov is-fact">📌 事実</span></div>
+                  <p class="feed-desc">{{NEWS_2_DESC}}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 05 Purpose-Specific Hypotheses (Fig 08: Value Driver Causal Tree SVG) -->
+      <section class="sec-block" id="sec-insights">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">05</span>
+            <h2>{{PURPOSE_SECTION_TITLE}}</h2>
+          </div>
+          <span class="sec-sub">公開事実（📌）からAIが導出した仮説（🤖）と観測KPI</span>
+        </div>
+
+        <div class="banner is-hypo" data-prov="ai">
+          <span class="banner-tag mono">🤖 AI Inference</span>
+          <div class="banner-body">
+            <strong>公開事実（📌）とAI推測（🤖）の切り分け</strong>
+            <p>{{PURPOSE_HYPOTHESIS_SUMMARY}}</p>
+          </div>
+        </div>
+
+        <!-- Fig 08: Value Driver Causal Tree SVG -->
+        <div class="diagram-card" id="sub-causal-tree" data-prov="ai">
+          <div class="diagram-caption">
+            <span>Fig 08. バリュードライバー因果ツリー <span class="prov is-ai">🤖 AI推測（中央列の因果推論）</span></span>
+          </div>
+          <div class="svg-chart-box">
+            <svg viewBox="0 0 700 210" style="min-width:580px;" role="img" aria-label="バリュードライバー因果ツリー">
+              <defs>
+                <marker id="arr-tree" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--fg-muted)"/>
+                </marker>
+              </defs>
+              <rect x="12" y="14" width="196" height="50" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald-border)"/>
+              <text x="110" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">📌 事実: {{CAUSAL_1_FACT_TITLE}}</text>
+              <text x="110" y="51" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_1_FACT_SUB}}</text>
+              <line x1="208" y1="39" x2="244" y2="39" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="248" y="14" width="220" height="50" rx="7" fill="var(--amber-bg)" stroke="var(--amber)" stroke-dasharray="4 2" stroke-width="1.5"/>
+              <text x="358" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">🤖 AI推測1: {{CAUSAL_1_HYPO_TITLE}}</text>
+              <text x="358" y="51" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_1_HYPO_SUB}}</text>
+              <line x1="468" y1="39" x2="504" y2="39" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="508" y="14" width="180" height="50" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="598" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">🎯 検証: {{CAUSAL_1_KPI_TITLE}}</text>
+              <text x="598" y="51" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{CAUSAL_1_KPI_SUB}}</text>
+
+              <rect x="12" y="80" width="196" height="50" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald-border)"/>
+              <text x="110" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">📌 事実: {{CAUSAL_2_FACT_TITLE}}</text>
+              <text x="110" y="117" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_2_FACT_SUB}}</text>
+              <line x1="208" y1="105" x2="244" y2="105" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="248" y="80" width="220" height="50" rx="7" fill="var(--amber-bg)" stroke="var(--amber)" stroke-dasharray="4 2" stroke-width="1.5"/>
+              <text x="358" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">🤖 AI推測2: {{CAUSAL_2_HYPO_TITLE}}</text>
+              <text x="358" y="117" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_2_HYPO_SUB}}</text>
+              <line x1="468" y1="105" x2="504" y2="105" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="508" y="80" width="180" height="50" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="598" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">🎯 検証: {{CAUSAL_2_KPI_TITLE}}</text>
+              <text x="598" y="117" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{CAUSAL_2_KPI_SUB}}</text>
+
+              <rect x="12" y="146" width="196" height="50" rx="7" fill="var(--emerald-bg)" stroke="var(--emerald-border)"/>
+              <text x="110" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-fg)">📌 事実: {{CAUSAL_3_FACT_TITLE}}</text>
+              <text x="110" y="183" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_3_FACT_SUB}}</text>
+              <line x1="208" y1="171" x2="244" y2="171" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="248" y="146" width="220" height="50" rx="7" fill="var(--amber-bg)" stroke="var(--amber)" stroke-dasharray="4 2" stroke-width="1.5"/>
+              <text x="358" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-fg)">🤖 AI推測3: {{CAUSAL_3_HYPO_TITLE}}</text>
+              <text x="358" y="183" text-anchor="middle" font-size="10" fill="var(--fg-secondary)">{{CAUSAL_3_HYPO_SUB}}</text>
+              <line x1="468" y1="171" x2="504" y2="171" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#arr-tree)"/>
+              <rect x="508" y="146" width="180" height="50" rx="7" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+              <text x="598" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">🎯 検証: {{CAUSAL_3_KPI_TITLE}}</text>
+              <text x="598" y="183" text-anchor="middle" font-size="10" fill="var(--fg-muted)">{{CAUSAL_3_KPI_SUB}}</text>
+            </svg>
+          </div>
+        </div>
+
+        {{PURPOSE_SPECIFIC_CONTENT}}
+      </section>
+
+      <!-- 06 AI Inference Log, Takeaways & Sources -->
+      <section class="sec-block" id="sec-sources">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-num mono">06</span>
+            <h2>AI推測ログ・要点まとめ・出典レジストリ</h2>
+          </div>
+          <span class="sec-sub">どこがAIの推論かの総覧と一次情報トレース</span>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>区分</th><th>本レポートでAIが推測・相対評価した箇所</th><th>手がかりにした公開事実（根拠）</th><th>確認・検証ポイント</th></tr>
+            </thead>
+            <tbody>
+              <tr data-prov="ai">
+                <td><span class="prov is-ai">🤖 AI推測</span></td>
+                <td>{{AI_LOG_1_CONTENT}}</td>
+                <td>{{AI_LOG_1_FACT_BASIS}}</td>
+                <td>{{AI_LOG_1_VERIFY}}</td>
+              </tr>
+              <tr data-prov="ai">
+                <td><span class="prov is-ai">🤖 AI推測</span></td>
+                <td>{{AI_LOG_2_CONTENT}}</td>
+                <td>{{AI_LOG_2_FACT_BASIS}}</td>
+                <td>{{AI_LOG_2_VERIFY}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="takeaways">
+          <div class="tk-card" data-prov="fact">
+            <div class="tk-num mono">TAKEAWAY 01 <span class="prov is-fact">📌 事実</span></div>
+            <h4>{{TAKEAWAY_1_TITLE}}</h4>
+            <p>{{TAKEAWAY_1_DESC}}</p>
+          </div>
+          <div class="tk-card" data-prov="ai">
+            <div class="tk-num mono">TAKEAWAY 02 <span class="prov is-ai">🤖 AI推測</span></div>
+            <h4>{{TAKEAWAY_2_TITLE}}</h4>
+            <p>{{TAKEAWAY_2_DESC}}</p>
+          </div>
+        </div>
+
+        <details class="fold" data-prov="fact">
+          <summary>
+            <span>出典・参照ソース一覧（調査日: {{RESEARCH_DATE}}）を表示 <span class="prov is-fact">📌 一次情報</span></span>
+            <svg class="fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="fold-content">
+            <ol class="source-list">
+              <li>{{SOURCE_1}}</li>
+              <li>{{SOURCE_2}}</li>
+            </ol>
+          </div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+
+  // Reading progress indicator
+  const readBar = document.getElementById('read-bar');
+  const readPct = document.getElementById('read-pct');
+  const onScroll = () => {
+    const max = root.scrollHeight - root.clientHeight;
+    const pct = max > 0 ? Math.min(100, Math.round((root.scrollTop / max) * 100)) : 0;
+    readBar.style.width = pct + '%';
+    readPct.textContent = pct + '%';
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Toggle AI-Inference Spotlight Mode
+  const spotBtns = [document.getElementById('ai-spot-btn'), document.getElementById('sb-ai-btn')].filter(Boolean);
+  const setSpotAi = (on) => {
+    if (on) {
+      root.setAttribute('data-spot-ai', 'on');
+      document.querySelectorAll('details.fold').forEach((d) => {
+        if (d.querySelector('[data-prov="ai"]')) d.open = true;
+      });
+    } else {
+      root.removeAttribute('data-spot-ai');
+    }
+    spotBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('is-spot-on', on);
+      const lbl = b.querySelector('.spot-label');
+      if (lbl) lbl.textContent = on ? '🤖 AI推測強調を解除' : '🤖 AI推測のみ強調表示';
+    });
+  };
+  spotBtns.forEach((b) => b.addEventListener('click', () => setSpotAi(root.getAttribute('data-spot-ai') !== 'on')));
+
+  // Desktop sidebar collapse / reopen + Mobile drawer
+  const collapseBtn = document.getElementById('collapse-btn');
+  const reopenBtn = document.getElementById('reopen-btn');
+  const mobileOpenBtn = document.getElementById('mobile-open-btn');
+  const backdrop = document.getElementById('sb-backdrop');
+  const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+
+  collapseBtn.addEventListener('click', () => {
+    if (isMobile()) {
+      root.removeAttribute('data-mobile-nav');
+    } else {
+      root.setAttribute('data-sidebar', 'collapsed');
+    }
+  });
+  reopenBtn.addEventListener('click', () => root.setAttribute('data-sidebar', 'open'));
+  mobileOpenBtn.addEventListener('click', () => root.setAttribute('data-mobile-nav', 'open'));
+  backdrop.addEventListener('click', () => root.removeAttribute('data-mobile-nav'));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '[' && !e.metaKey && !e.ctrlKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+      if (!isMobile()) {
+        root.setAttribute('data-sidebar', root.getAttribute('data-sidebar') === 'collapsed' ? 'open' : 'collapsed');
+      }
+    }
+    if (e.key === 'Escape') root.removeAttribute('data-mobile-nav');
+  });
+
+  document.querySelectorAll('.sidebar a[href^="#"]').forEach((a) => {
+    a.addEventListener('click', () => { if (isMobile()) root.removeAttribute('data-mobile-nav'); });
+  });
+
+  // Scroll-spy for left sidebar H2 links
+  const sbLinks = document.querySelectorAll('.sb-link');
+  const sections = document.querySelectorAll('main section[id]');
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = '#' + entry.target.id;
+        sbLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-15% 0px -72% 0px' });
+  sections.forEach((s) => spy.observe(s));
+
+  // Segmented tabs
+  document.querySelectorAll('[data-tabs]').forEach((group) => {
+    const btns = group.querySelectorAll('.tab-btn');
+    const panels = group.querySelectorAll('.tab-panel');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab-target');
+        btns.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        panels.forEach((p) => p.classList.toggle('is-active', p.id === target));
+      });
+    });
+  });
+
+  // Expand / collapse all accordions
+  const foldBtn = document.getElementById('fold-btn');
+  let allExpanded = false;
+  foldBtn.addEventListener('click', () => {
+    allExpanded = !allExpanded;
+    document.querySelectorAll('details.fold').forEach((d) => { d.open = allExpanded; });
+    foldBtn.querySelector('span').textContent = allExpanded ? '詳細をすべて折りたたむ' : '詳細をすべて展開';
+  });
+
+  // Light / Dark theme toggle
+  const themeBtn = document.getElementById('theme-btn');
+  const mobileThemeBtn = document.getElementById('mobile-theme-btn');
+  const themeIcon = document.getElementById('theme-icon');
+  const themeLabel = document.getElementById('theme-label');
+  const sunSvg = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  const moonSvg = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  const applyTheme = (t) => {
+    root.setAttribute('data-theme', t);
+    themeIcon.innerHTML = t === 'dark' ? sunSvg : moonSvg;
+    themeLabel.textContent = t === 'dark' ? 'Light' : 'Dark';
+  };
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    applyTheme('dark');
+  }
+  const toggleTheme = () => applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  themeBtn.addEventListener('click', toggleTheme);
+  mobileThemeBtn.addEventListener('click', toggleTheme);
+
+  // Print / Save PDF (auto-expand accordions)
+  const printBtn = document.getElementById('print-btn');
+  let savedFolds = [];
+  const beforePrint = () => {
+    const folds = Array.from(document.querySelectorAll('details.fold'));
+    savedFolds = folds.map((d) => d.open);
+    folds.forEach((d) => { d.open = true; });
+  };
+  const afterPrint = () => {
+    const folds = Array.from(document.querySelectorAll('details.fold'));
+    folds.forEach((d, i) => { if (savedFolds[i] !== undefined) d.open = savedFolds[i]; });
+  };
+  window.addEventListener('beforeprint', beforePrint);
+  window.addEventListener('afterprint', afterPrint);
+  printBtn.addEventListener('click', () => { beforePrint(); window.print(); });
+</script>
+</body>
+</html>

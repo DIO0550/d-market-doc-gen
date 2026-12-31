@@ -1,0 +1,11 @@
+{
+  "name": "human-doc-plugin",
+  "version": "1.0.0",
+  "description": "人間が直感的に理解・合意形成・意思決定できるわかりやすい要件定義資料・企業調査レポートを Markdown / HTML で生成するプラグイン",
+  "author": {
+    "name": "DIO0550"
+  },
+  "repository": "https://github.com/DIO0550/d-market-doc-gen",
+  "license": "MIT",
+  "skills": "./skills"
+}

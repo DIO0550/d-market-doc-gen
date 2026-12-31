@@ -4,8 +4,8 @@
     "name": "DIO0550"
   },
   "metadata": {
-    "description": "仕様書・設計書ドキュメント生成 Marketplace",
-    "version": "1.0.0"
+    "description": "仕様書・設計書・人間向け可視化ドキュメント生成 Marketplace",
+    "version": "1.1.0"
   },
   "plugins": [
     {
@@ -15,6 +15,14 @@
       "version": "1.1.1",
       "category": "productivity",
       "tags": ["documentation", "spec", "design-doc", "requirements", "api-spec", "system-design"]
+    },
+    {
+      "name": "human-doc-plugin",
+      "source": "./plugins/human-doc-plugin",
+      "description": "人間向けに図解・比較表・目次付きでわかりやすく整理した要件定義資料（requirements-doc）と企業調査レポート（company-research）を Markdown / HTML で生成するプラグイン",
+      "version": "1.0.0",
+      "category": "productivity",
+      "tags": ["documentation", "requirements", "company-research", "html-report", "markdown"]
     }
   ]
 }
